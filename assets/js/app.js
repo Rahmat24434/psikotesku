@@ -1,0 +1,106 @@
+// Pengendali halaman Psikotesku: pengaturan, menjalankan tes, hasil, dan riwayat.
+import { $, el, angka } from './acak.js?v=829d08ebc1';
+import { papanKoran, ringkas, tampilHasil, demoKoran } from './koran.js?v=0681c626dd';
+import { tesPilihan, hasilPilihan, tesTeliti, hasilTeliti, riwayat } from './pilihan.js?v=a87cc88b53';
+
+const cfg = JSON.parse(($('#cfg') || { textContent: '{}' }).textContent);
+const ruang = $('#ruang');
+const demo = $('#demo');
+if (demo) demoKoran(demo);
+
+function nilaiRadio(nama) { const x = document.querySelector(`input[name="${nama}"]:checked`); return x ? x.value : null; }
+
+function gambarRiwayat() {
+  const w = $('#riwayat-isi');
+  if (!w || !ruang) return;
+  const tes = ruang.dataset.tes, r = riwayat.muat(tes);
+  if (!r.length) { w.replaceChildren(el('p', { class: 'kecil' }, 'Belum ada riwayat. Hasil latihanmu tersimpan di perangkat ini, tidak dikirim ke mana pun.')); return; }
+  const koran = tes === 'kraepelin' || tes === 'pauli';
+  const kol = koran ? ['Waktu', 'Sesi', 'Rata-rata', 'Salah'] : tes === 'ketelitian' ? ['Waktu', 'Sesi', 'Benar', 'Ketepatan'] : ['Waktu', 'Sesi', 'Benar', 'Nilai'];
+  const sel = (x) => (koran ? [angka(x.rata), angka(x.salah, 0)] : tes === 'ketelitian' ? [String(x.benar), angka(x.akurasi) + '%'] : [`${x.benar}/${x.jumlah}`, String(x.nilai)]);
+  const hapus = el('button', { type: 'button', class: 'tombol tombol-kecil' }, 'Hapus riwayat');
+  hapus.addEventListener('click', () => { riwayat.hapus(tes); gambarRiwayat(); });
+  w.replaceChildren(el('div', { class: 'tabel-wadah' }, el('table', { class: 'riwayat' },
+    el('thead', {}, el('tr', {}, ...kol.map((k) => el('th', {}, k)))),
+    el('tbody', {}, ...r.map((x) => el('tr', {}, el('td', {}, riwayat.tanggal(x.waktu)), el('td', {}, x.sesi), ...sel(x).map((v) => el('td', {}, v))))))), hapus);
+}
+
+if (ruang) {
+  const tes = ruang.dataset.tes;
+  const persiapan = $('#persiapan'), berjalan = $('#berjalan'), hasil = $('#hasil');
+  let aktif = null;
+  const jaga = (e) => { e.preventDefault(); e.returnValue = ''; };
+  function tampil(bagian) {
+    persiapan.hidden = bagian !== 'persiapan';
+    berjalan.hidden = bagian !== 'berjalan';
+    hasil.hidden = bagian !== 'hasil';
+    document.body.classList.toggle('sedang-tes', bagian === 'berjalan');
+    if (bagian === 'berjalan') window.addEventListener('beforeunload', jaga); else window.removeEventListener('beforeunload', jaga);
+    ruang.scrollIntoView({ block: 'start', behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+  }
+  function tombolUlang() {
+    return el('div', { class: 'deret aksi-hasil' },
+      el('button', { type: 'button', class: 'tombol tombol-utama', onclick: mulai }, 'Ulangi dengan pengaturan sama'),
+      el('button', { type: 'button', class: 'tombol', onclick: () => tampil('persiapan') }, 'Ubah pengaturan'),
+      el('a', { class: 'tombol', href: cfg.saweria, target: '_blank', rel: 'noopener' }, 'Dukung di Saweria'));
+  }
+  function selesaiKoran(h, sesi) {
+    if (aktif) aktif.lepas();
+    const x = ringkas(h.interval);
+    const wadah = el('div');
+    hasil.replaceChildren(wadah, tombolUlang());
+    tampil('hasil');
+    tampilHasil(wadah, tes, x, h);
+    if (x.n) riwayat.tambah(tes, { sesi, rata: x.rata, salah: x.totSalah });
+    gambarRiwayat();
+  }
+  function mulai() {
+    const suara = !!($('#suara') && $('#suara').checked);
+    tampil('berjalan');
+    if (tes === 'kraepelin') {
+      let [lajur, detik] = (nilaiRadio('preset') || '10x15').split('x').map(Number);
+      if (nilaiRadio('preset') === 'kustom') {
+        lajur = Math.min(60, Math.max(2, Number($('#lajur').value) || 10));
+        detik = Math.min(90, Math.max(5, Number($('#detik').value) || 15));
+      }
+      const sesi = `${lajur} lajur, ${detik} detik`;
+      aktif = papanKoran(berjalan, { jenis: 'kraepelin', onSelesai: (h) => selesaiKoran(h, sesi) });
+      aktif.mulai({ jumlahLajur: lajur, detik, suara });
+    } else if (tes === 'pauli') {
+      const [menit, interval] = (nilaiRadio('durasi') || '5x30').split('x').map(Number);
+      const sesi = `${menit} menit`;
+      aktif = papanKoran(berjalan, { jenis: 'pauli', onSelesai: (h) => selesaiKoran(h, sesi) });
+      aktif.mulai({ jumlahInterval: Math.round((menit * 60) / interval), interval, suara });
+    } else if (tes === 'ketelitian') {
+      const menit = Number(nilaiRadio('menit') || 3);
+      aktif = tesTeliti(berjalan, {
+        menit, onSelesai: (h) => {
+          const wadah = el('div');
+          hasil.replaceChildren(wadah, tombolUlang());
+          tampil('hasil');
+          const akurasi = hasilTeliti(wadah, h);
+          if (h.benar + h.salah) riwayat.tambah(tes, { sesi: `${angka(h.menit, 1)} menit`, benar: h.benar, akurasi });
+          gambarRiwayat();
+        },
+      });
+    } else {
+      const [jumlah, menit] = (nilaiRadio('paket') || '10x5').split('x').map(Number);
+      const mode = $('#mode') ? $('#mode').value : 'campuran';
+      aktif = tesPilihan(berjalan, {
+        tes, jumlah, menit, mode, onSelesai: (h) => {
+          const wadah = el('div');
+          hasil.replaceChildren(wadah, tombolUlang());
+          tampil('hasil');
+          const nilai = hasilPilihan(wadah, h);
+          riwayat.tambah(tes, { sesi: `${jumlah} soal${mode && mode !== 'campuran' ? ', ' + mode : ''}`, benar: h.benar, jumlah, nilai });
+          gambarRiwayat();
+        },
+      });
+    }
+  }
+  $('#mulai').addEventListener('click', mulai);
+  const kustom = $('#kustom-isian');
+  if (kustom) document.querySelectorAll('input[name=preset]').forEach((x) => x.addEventListener('change', () => { kustom.hidden = nilaiRadio('preset') !== 'kustom'; }));
+  gambarRiwayat();
+}
+if ('serviceWorker' in navigator && cfg.sw) navigator.serviceWorker.register(cfg.sw).catch(() => {});

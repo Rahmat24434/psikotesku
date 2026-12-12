@@ -1,0 +1,29 @@
+{
+  "name": "Psikotesku: latihan psikotes kerja",
+  "short_name": "Psikotesku",
+  "lang": "id",
+  "description": "Latihan tes Kraepelin, Pauli, deret angka, dan lainnya.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#22252A",
+  "icons": [
+    {
+      "src": "assets/img/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/ikon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
