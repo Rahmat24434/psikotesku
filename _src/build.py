@@ -16,6 +16,8 @@ SAUDARA = [
     ("https://rahmat24434.github.io/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
     ("https://rahmat24434.github.io/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
     ("https://rahmat24434.github.io/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
+    ("https://rahmat24434.github.io/pangkatku/", "Pangkatku", "Angka kredit, kenaikan pangkat, dan pensiun PNS"),
+    ("https://rahmat24434.github.io/bendaharaku/", "Bendaharaku", "Hitung pajak belanja dan honorarium"),
 ]
 
 
