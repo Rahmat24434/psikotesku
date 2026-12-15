@@ -287,6 +287,7 @@ def h_privasi(akar):
 <li>Semua latihan berjalan di perangkatmu. Jawaban dan hasil tidak dikirim ke server.</li>
 <li>Riwayat latihan disimpan di penyimpanan peramban perangkatmu. Hapus lewat tombol Hapus riwayat di setiap halaman tes.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
+<li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim.</li>
 </ul></section>"""
     return {"slug": "privasi/", "judul": "Privasi | Psikotesku", "desk": "Latihan di Psikotesku berjalan di perangkatmu dan tidak dikirim ke server.",
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: hasil latihanmu tetap di perangkatmu."), "isi": isi}
