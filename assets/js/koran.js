@@ -5,7 +5,7 @@ import { acak, $, el, angka, waktu, bunyi, getar } from './acak.js?v=829d08ebc1'
 import { grafikGaris } from './grafik.js?v=6600371ecf';
 import * as riwayat from './riwayat.js?v=bebfe6246e';
 
-const JENDELA = 4; // angka yang tampak di atas dan di bawah pasangan aktif
+const JENDELA = 4; // paling banyak angka yang tampak di atas dan di bawah pasangan aktif
 
 function deretAngka(r, n) { const a = new Array(n); for (let i = 0; i < n; i++) a[i] = r.int(1, 9); return a; }
 
@@ -20,8 +20,19 @@ export function papanKoran(root, { jenis, onSelesai, demo = false }) {
   const pindah = el('div', { class: 'pindah', 'aria-hidden': 'true' }, naik ? 'Pindah' : 'Garis');
   const keypad = el('div', { class: 'keypad', role: 'group', 'aria-label': 'Tombol angka' });
   [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach((d) => keypad.append(el('button', { type: 'button', 'data-d': String(d), class: d === 0 ? 'nol' : null }, String(d))));
-  const berhenti = el('button', { type: 'button', class: 'tombol tombol-kecil' }, demo ? 'Ulangi' : 'Akhiri sekarang');
-  root.replaceChildren(el('div', { class: 'koran' }, kepala, bilah, el('div', { class: 'koran-tengah' }, lajurEl, pindah), info, keypad, el('div', { class: 'koran-bawah' }, berhenti)));
+  const berhenti = el('button', { type: 'button', class: 'tombol tombol-kecil' }, demo ? 'Ulangi' : 'Akhiri');
+  const tengah = el('div', { class: 'koran-tengah' }, lajurEl, pindah);
+  // Saat tes, papan mengisi satu layar penuh supaya tombol angka tidak perlu digulir di HP.
+  root.replaceChildren(el('div', { class: 'koran' + (demo ? '' : ' penuh') }, el('div', { class: 'koran-atas' }, kepala, berhenti), bilah, tengah, info, keypad));
+  let jendela = JENDELA;
+  function aturJendela() {
+    if (demo) return;
+    const t = parseFloat(getComputedStyle(lajurEl).getPropertyValue('--t')) || 44;
+    const ada = tengah.clientHeight;
+    if (ada > 0) jendela = Math.max(1, Math.min(JENDELA, Math.floor((Math.floor(ada / t) - 2) / 2)));
+  }
+  const saatUkuran = () => { if (s && !s.selesai) { aturJendela(); gambar(); } };
+  window.addEventListener('resize', saatUkuran);
 
   function lajurBaru() {
     return { d: deretAngka(r, naik ? 90 : 400), pos: 0, jawab: [], benar: 0, salah: 0 };
@@ -29,6 +40,7 @@ export function papanKoran(root, { jenis, onSelesai, demo = false }) {
   function mulai(opsi) {
     s = { ...opsi, lajur: [lajurBaru()], li: 0, mulai: performance.now(), mulaiLajur: performance.now(), interval: [], selesai: false };
     s.batasLajur = naik ? opsi.detik * 1000 : opsi.interval * 1000;
+    aturJendela();
     gambar();
     jalan();
   }
@@ -75,7 +87,7 @@ export function papanKoran(root, { jenis, onSelesai, demo = false }) {
   function gambar() {
     const L = s.lajur[s.li], p = L.pos;
     const idx = [];
-    for (let i = p - JENDELA; i <= p + 1 + JENDELA; i++) idx.push(i);
+    for (let i = p - jendela; i <= p + 1 + jendela; i++) idx.push(i);
     if (naik) idx.reverse(); // indeks besar di atas
     lajurEl.replaceChildren(...idx.map((i) => {
       const ada = i >= 0 && i < L.d.length;
@@ -104,6 +116,7 @@ export function papanKoran(root, { jenis, onSelesai, demo = false }) {
     if (!s || s.selesai) return;
     s.selesai = true;
     cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', saatUkuran);
     if (dini) {
       const L = s.lajur[s.li];
       if (naik) { if (L.jawab.length) s.interval.push({ jml: L.jawab.length, salah: L.salah }); }
@@ -132,7 +145,7 @@ export function papanKoran(root, { jenis, onSelesai, demo = false }) {
   };
   document.addEventListener('keydown', tombolKeyboard);
   berhenti.addEventListener('click', () => (demo ? mulai(s) : akhiri(true)));
-  return { mulai, akhiri: () => akhiri(true), lepas: () => { document.removeEventListener('keydown', tombolKeyboard); cancelAnimationFrame(rafId); if (s) s.selesai = true; } };
+  return { mulai, akhiri: () => akhiri(true), lepas: () => { document.removeEventListener('keydown', tombolKeyboard); window.removeEventListener('resize', saatUkuran); cancelAnimationFrame(rafId); if (s) s.selesai = true; } };
 }
 
 // ---------------------------------------------------------------- ringkasan hasil

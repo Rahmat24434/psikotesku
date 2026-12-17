@@ -1,7 +1,9 @@
 // Pengendali halaman Psikotesku: pengaturan, menjalankan tes, hasil, dan riwayat.
-import { $, el, angka } from './acak.js?v=829d08ebc1';
-import { papanKoran, ringkas, tampilHasil, demoKoran } from './koran.js?v=0681c626dd';
-import { tesPilihan, hasilPilihan, tesTeliti, hasilTeliti, riwayat } from './pilihan.js?v=a87cc88b53';
+import { $, el, angka, waktu } from './acak.js?v=829d08ebc1';
+import { papanKoran, ringkas, tampilHasil, demoKoran } from './koran.js?v=1d3041029e';
+import { tesPilihan, hasilPilihan, tesTeliti, hasilTeliti, riwayat } from './pilihan.js?v=b978fde59e';
+import { tesWartegg, hasilWartegg } from './wartegg.js?v=05c9b26ead';
+import { simulasi, hasilSimulasi } from './simulasi.js?v=b2ad7b8297';
 
 const cfg = JSON.parse(($('#cfg') || { textContent: '{}' }).textContent);
 const ruang = $('#ruang');
@@ -16,8 +18,8 @@ function gambarRiwayat() {
   const tes = ruang.dataset.tes, r = riwayat.muat(tes);
   if (!r.length) { w.replaceChildren(el('p', { class: 'kecil' }, 'Belum ada riwayat. Hasil latihanmu tersimpan di perangkat ini, tidak dikirim ke mana pun.')); return; }
   const koran = tes === 'kraepelin' || tes === 'pauli';
-  const kol = koran ? ['Waktu', 'Sesi', 'Rata-rata', 'Salah'] : tes === 'ketelitian' ? ['Waktu', 'Sesi', 'Benar', 'Ketepatan'] : ['Waktu', 'Sesi', 'Benar', 'Nilai'];
-  const sel = (x) => (koran ? [angka(x.rata), angka(x.salah, 0)] : tes === 'ketelitian' ? [String(x.benar), angka(x.akurasi) + '%'] : [`${x.benar}/${x.jumlah}`, String(x.nilai)]);
+  const kol = koran ? ['Waktu', 'Sesi', 'Rata-rata', 'Salah'] : tes === 'ketelitian' ? ['Waktu', 'Sesi', 'Benar', 'Ketepatan'] : tes === 'wartegg' ? ['Waktu', 'Sesi', 'Kotak terisi', 'Lama'] : ['Waktu', 'Sesi', 'Benar', 'Nilai'];
+  const sel = (x) => (koran ? [angka(x.rata), angka(x.salah, 0)] : tes === 'ketelitian' ? [String(x.benar), angka(x.akurasi) + '%'] : tes === 'wartegg' ? [`${x.terisi}/8`, waktu(x.lama)] : [`${x.benar}/${x.jumlah}`, String(x.nilai)]);
   const hapus = el('button', { type: 'button', class: 'tombol tombol-kecil' }, 'Hapus riwayat');
   hapus.addEventListener('click', () => { riwayat.hapus(tes); gambarRiwayat(); });
   w.replaceChildren(el('div', { class: 'tabel-wadah' }, el('table', { class: 'riwayat' },
@@ -80,6 +82,30 @@ if (ruang) {
           tampil('hasil');
           const akurasi = hasilTeliti(wadah, h);
           if (h.benar + h.salah) riwayat.tambah(tes, { sesi: `${angka(h.menit, 1)} menit`, benar: h.benar, akurasi });
+          gambarRiwayat();
+        },
+      });
+    } else if (tes === 'wartegg') {
+      const menit = Number(nilaiRadio('waktu') || 0);
+      aktif = tesWartegg(berjalan, {
+        menit, onSelesai: (h) => {
+          const wadah = el('div');
+          hasil.replaceChildren(wadah, tombolUlang());
+          tampil('hasil');
+          const x = hasilWartegg(wadah, h);
+          riwayat.tambah(tes, { sesi: menit ? `${menit} menit` : 'Tanpa batas waktu', terisi: x.terisi, lama: Math.round(h.durasi) });
+          gambarRiwayat();
+        },
+      });
+    } else if (tes === 'simulasi') {
+      const paket = nilaiRadio('jenis-sim') || 'lengkap';
+      aktif = simulasi(berjalan, {
+        paket, suara, onSelesai: (h) => {
+          const wadah = el('div');
+          hasil.replaceChildren(wadah, tombolUlang());
+          tampil('hasil');
+          const x = hasilSimulasi(wadah, h, { akar: cfg.akar != null ? cfg.akar : '../' });
+          riwayat.tambah(tes, { sesi: paket === 'singkat' ? 'Singkat' : 'Lengkap', benar: x.benar, jumlah: x.jumlah, nilai: x.skor });
           gambarRiwayat();
         },
       });

@@ -1,10 +1,11 @@
-// Tes pilihan ganda berwaktu (deret angka, hitungan cepat, verbal) dan tes ketelitian (sama atau beda).
+// Tes pilihan ganda berwaktu (deret angka, hitungan cepat, verbal, logika) dan tes ketelitian (sama atau beda).
 import { acak, el, angka, waktu, getar } from './acak.js?v=829d08ebc1';
 import { soalDeret, soalHitung, soalVerbal, soalTeliti } from './soal.js?v=2334bee6b7';
+import { soalLogika } from './logika.js?v=d6cb820ba6';
 import * as riwayat from './riwayat.js?v=bebfe6246e';
 
 const HURUF = ['A', 'B', 'C', 'D', 'E'];
-const PEMBUAT = { deret: soalDeret, hitungan: soalHitung, verbal: soalVerbal };
+const PEMBUAT = { deret: soalDeret, hitungan: soalHitung, verbal: soalVerbal, logika: soalLogika };
 
 export function tesPilihan(root, { tes, jumlah, menit, mode, onSelesai }) {
   const r = acak();
@@ -85,22 +86,22 @@ export function tesPilihan(root, { tes, jumlah, menit, mode, onSelesai }) {
   return { akhiri: () => akhiri() };
 }
 
-export function hasilPilihan(wadah, { soal, jawab, benar, jumlah, habis, durasi }) {
+export function hasilPilihan(wadah, { soal, jawab, benar, jumlah, habis, durasi }, { hanyaBahas = false } = {}) {
   const nilai = Math.round((benar / jumlah) * 100);
-  wadah.replaceChildren(
-    el('h2', { tabindex: '-1', id: 'judul-hasil' }, habis ? 'Waktu habis' : 'Hasil latihan'),
-    el('dl', { class: 'ubin-hasil' },
+  wadah.replaceChildren(...[
+    hanyaBahas ? null : el('h2', { tabindex: '-1', id: 'judul-hasil' }, habis ? 'Waktu habis' : 'Hasil latihan'),
+    hanyaBahas ? null : el('dl', { class: 'ubin-hasil' },
       el('div', {}, el('dt', {}, 'Jawaban benar'), el('dd', {}, `${benar}/${jumlah}`), el('p', {}, `Nilai ${nilai}`)),
       el('div', {}, el('dt', {}, 'Waktu dipakai'), el('dd', {}, waktu(durasi)), el('p', {}, `${angka(durasi / jumlah)} detik per soal`)),
       el('div', {}, el('dt', {}, 'Tidak dijawab'), el('dd', {}, String(jawab.filter((x) => x == null).length)), el('p', {}, 'Soal kosong dihitung salah'))),
-    el('h3', {}, 'Pembahasan'),
+    hanyaBahas ? null : el('h3', {}, 'Pembahasan'),
     el('ol', { class: 'bahas' }, ...soal.map((s, k) => {
       const ok = jawab[k] === s.kunci;
       const li = el('li', { class: ok ? 'ok' : 'tidak' });
       li.innerHTML = `<p class="bahas-tanya">${s.tanya}</p><p>${jawab[k] == null ? 'Tidak dijawab.' : `Jawabanmu: ${HURUF[jawab[k]]}. ${s.opsi[jawab[k]]}`}${ok ? '' : ` <span class="kunci">Kunci: ${HURUF[s.kunci]}. ${s.opsi[s.kunci]}</span>`}</p><p class="kecil">${s.jelas}</p>`;
       return li;
-    })));
-  wadah.querySelector('#judul-hasil').focus();
+    }))].filter(Boolean));
+  if (!hanyaBahas) wadah.querySelector('#judul-hasil').focus();
   return nilai;
 }
 
