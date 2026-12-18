@@ -222,6 +222,11 @@ body.sedang-tes .koran.penuh { display: flex; flex-direction: column; height: ca
 .grafik .titik-salah { fill: var(--merah); }
 .catatan-hasil { padding-left: 1.2rem; }
 .aksi-hasil { margin: 18px 0 8px; }
+.panel-bagikan { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 18px; padding: 14px; border: 1.5px solid var(--garis); border-radius: 10px; background: var(--abu); }
+.panel-bagikan[hidden] { display: none; }
+.panel-bagikan img { flex: none; width: 120px; height: 120px; border: 1px solid var(--garis); border-radius: 6px; background: #fff; }
+.panel-bagikan p { margin: 0 0 10px; }
+@media (max-width: 520px) { .panel-bagikan { flex-direction: column; } }
 .bahas { padding-left: 1.4rem; }
 .bahas li { padding: 10px 0; border-bottom: 1px solid var(--garis); }
 .bahas li p { margin: 0 0 4px; }
