@@ -4,6 +4,7 @@ import { papanKoran, ringkas, tampilHasil, demoKoran } from './koran.js?v=1d3041
 import { tesPilihan, hasilPilihan, tesTeliti, hasilTeliti, riwayat } from './pilihan.js?v=b978fde59e';
 import { tesWartegg, hasilWartegg } from './wartegg.js?v=05c9b26ead';
 import { simulasi, hasilSimulasi } from './simulasi.js?v=b2ad7b8297';
+import { tombolBagikan } from './bagikan.js?v=2ec3b12510';
 
 const cfg = JSON.parse(($('#cfg') || { textContent: '{}' }).textContent);
 const ruang = $('#ruang');
@@ -40,6 +41,23 @@ if (ruang) {
     if (bagian === 'berjalan') window.addEventListener('beforeunload', jaga); else window.removeEventListener('beforeunload', jaga);
     ruang.scrollIntoView({ block: 'start', behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
   }
+  // Nama tes untuk kartu hasil dan untuk kalimat yang dibagikan.
+  const NAMA = {
+    kraepelin: ['Tes Kraepelin', 'tes Kraepelin'], pauli: ['Tes Pauli', 'tes Pauli'], ketelitian: ['Tes ketelitian', 'tes ketelitian'],
+    simulasi: ['Simulasi psikotes', 'simulasi psikotes'], deret: ['Deret angka', 'latihan deret angka'],
+    hitungan: ['Hitungan cepat', 'latihan hitungan cepat'], verbal: ['Tes verbal', 'latihan tes verbal'], logika: ['Soal logika', 'latihan soal logika'],
+  };
+  function pasangBagikan(data) {
+    const baris = hasil.querySelector('.aksi-hasil');
+    if (!baris || !NAMA[tes]) return;
+    const [judul, frasa] = NAMA[tes];
+    const [tombol, panel] = tombolBagikan({
+      ...data, judul, url: location.origin + location.pathname, namaBerkas: `hasil-${tes}-psikotesku.png`,
+      teks: `Hasil ${frasa} saya di Psikotesku: ${data.ringkas}. Coba latihan gratisnya juga:`,
+    });
+    baris.insertBefore(tombol, baris.children[1] || null);
+    baris.after(panel);
+  }
   function tombolUlang() {
     return el('div', { class: 'deret aksi-hasil' },
       el('button', { type: 'button', class: 'tombol tombol-utama', onclick: mulai }, 'Ulangi dengan pengaturan sama'),
@@ -53,7 +71,15 @@ if (ruang) {
     hasil.replaceChildren(wadah, tombolUlang());
     tampil('hasil');
     tampilHasil(wadah, tes, x, h);
-    if (x.n) riwayat.tambah(tes, { sesi, rata: x.rata, salah: x.totSalah });
+    if (x.n) {
+      riwayat.tambah(tes, { sesi, rata: x.rata, salah: x.totSalah });
+      const satuan = tes === 'kraepelin' ? 'lajur' : 'interval';
+      pasangBagikan({
+        sesi, utama: angka(x.rata), labelUtama: `rata-rata jawaban per ${satuan}`,
+        rincian: [[angka(x.totSalah, 0), 'jawaban salah'], [angka(x.ketelitian) + '%', 'ketelitian'], [angka(x.total, 0), 'jawaban total']],
+        ringkas: `rata-rata ${angka(x.rata)} jawaban per ${satuan}, ${angka(x.totSalah, 0)} salah`,
+      });
+    }
     gambarRiwayat();
   }
   function mulai() {
@@ -81,7 +107,14 @@ if (ruang) {
           hasil.replaceChildren(wadah, tombolUlang());
           tampil('hasil');
           const akurasi = hasilTeliti(wadah, h);
-          if (h.benar + h.salah) riwayat.tambah(tes, { sesi: `${angka(h.menit, 1)} menit`, benar: h.benar, akurasi });
+          if (h.benar + h.salah) {
+            riwayat.tambah(tes, { sesi: `${angka(h.menit, 1)} menit`, benar: h.benar, akurasi });
+            pasangBagikan({
+              sesi: `${angka(h.menit, 1)} menit`, utama: angka(akurasi) + '%', labelUtama: 'ketepatan',
+              rincian: [[String(h.benar), 'pasangan benar'], [String(h.salah), 'salah']],
+              ringkas: `ketepatan ${angka(akurasi)}%, ${h.benar} pasangan benar`,
+            });
+          }
           gambarRiwayat();
         },
       });
@@ -106,6 +139,11 @@ if (ruang) {
           tampil('hasil');
           const x = hasilSimulasi(wadah, h, { akar: cfg.akar != null ? cfg.akar : '../' });
           riwayat.tambah(tes, { sesi: paket === 'singkat' ? 'Singkat' : 'Lengkap', benar: x.benar, jumlah: x.jumlah, nilai: x.skor });
+          pasangBagikan({
+            sesi: paket === 'singkat' ? 'Paket singkat' : 'Paket lengkap', utama: String(x.skor), labelUtama: 'nilai simulasi dari 100',
+            rincian: [[`${x.benar}/${x.jumlah}`, 'soal benar'], [waktu(Math.round(h.durasi || 0)), 'waktu']],
+            ringkas: `nilai ${x.skor} dari 100, ${x.benar} dari ${x.jumlah} soal benar`,
+          });
           gambarRiwayat();
         },
       });
@@ -119,6 +157,11 @@ if (ruang) {
           tampil('hasil');
           const nilai = hasilPilihan(wadah, h);
           riwayat.tambah(tes, { sesi: `${jumlah} soal${mode && mode !== 'campuran' ? ', ' + mode : ''}`, benar: h.benar, jumlah, nilai });
+          pasangBagikan({
+            sesi: `${jumlah} soal${mode && mode !== 'campuran' ? ', ' + mode : ''}`, utama: String(nilai), labelUtama: 'nilai dari 100',
+            rincian: [[`${h.benar}/${jumlah}`, 'jawaban benar'], [waktu(Math.round(h.durasi || 0)), 'waktu']],
+            ringkas: `nilai ${nilai} dari 100, ${h.benar} dari ${jumlah} benar`,
+          });
           gambarRiwayat();
         },
       });
