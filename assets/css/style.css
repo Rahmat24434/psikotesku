@@ -227,6 +227,9 @@ body.sedang-tes .koran.penuh { display: flex; flex-direction: column; height: ca
 .panel-bagikan img { flex: none; width: 120px; height: 120px; border: 1px solid var(--garis); border-radius: 6px; background: #fff; }
 .panel-bagikan p { margin: 0 0 10px; }
 @media (max-width: 520px) { .panel-bagikan { flex-direction: column; } }
+.kartu-ajakan { margin: 6px 0 22px; padding: 16px 18px; border: 1.5px solid var(--garis); border-left: 8px solid var(--stabilo); border-radius: 10px; background: #fff; }
+.kartu-ajakan p { margin: 0 0 10px; }
+.kartu-ajakan .kartu-judul { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
 .bahas { padding-left: 1.4rem; }
 .bahas li { padding: 10px 0; border-bottom: 1px solid var(--garis); }
 .bahas li p { margin: 0 0 4px; }
