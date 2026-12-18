@@ -5,6 +5,7 @@ import { tesPilihan, hasilPilihan, tesTeliti, hasilTeliti, riwayat } from './pil
 import { tesWartegg, hasilWartegg } from './wartegg.js?v=05c9b26ead';
 import { simulasi, hasilSimulasi } from './simulasi.js?v=b2ad7b8297';
 import { tombolBagikan } from './bagikan.js?v=2ec3b12510';
+import { kartuAjakan } from './ajakan.js?v=139a5fb8b2';
 
 const cfg = JSON.parse(($('#cfg') || { textContent: '{}' }).textContent);
 const ruang = $('#ruang');
@@ -37,6 +38,7 @@ if (ruang) {
     persiapan.hidden = bagian !== 'persiapan';
     berjalan.hidden = bagian !== 'berjalan';
     hasil.hidden = bagian !== 'hasil';
+    if (bagian === 'hasil' && !hasil.querySelector('.kartu-ajakan')) { const k = kartuAjakan(cfg); if (k) hasil.append(k); }
     document.body.classList.toggle('sedang-tes', bagian === 'berjalan');
     if (bagian === 'berjalan') window.addEventListener('beforeunload', jaga); else window.removeEventListener('beforeunload', jaga);
     ruang.scrollIntoView({ block: 'start', behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
