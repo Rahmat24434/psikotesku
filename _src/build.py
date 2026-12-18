@@ -37,7 +37,7 @@ def sidik(b):
     return hashlib.sha1(b if isinstance(b, bytes) else b.encode()).hexdigest()[:10]
 
 
-URUT = ["acak", "riwayat", "grafik", "soal", "logika", "koran", "pilihan", "wartegg", "simulasi", "bagikan", "app"]
+URUT = ["acak", "riwayat", "grafik", "soal", "logika", "koran", "pilihan", "wartegg", "simulasi", "bagikan", "ajakan", "app"]
 V = {}
 for n in URUT:
     p = f"assets/js/{n}.js"
