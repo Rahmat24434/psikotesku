@@ -1,6 +1,6 @@
 # Psikotesku
 
-https://rahmat24434.github.io/psikotesku/
+https://urusanku.id/psikotesku/
 
 Latihan psikotes kerja: simulasi tes Kraepelin dan Pauli dengan grafik hasil kerja, deret angka, hitungan cepat, tes verbal (sinonim, antonim, analogi), dan tes ketelitian. Soal dibuat acak setiap latihan; riwayat disimpan di perangkat pengguna.
 

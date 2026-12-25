@@ -192,7 +192,7 @@ export function lembarPng(data) {
   ctx.fillText('Latihan tes Wartegg', pad, 42);
   ctx.font = '400 16px Arial, sans-serif'; ctx.fillStyle = '#555B66';
   const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  ctx.fillText(`${tgl} · rahmat24434.github.io/psikotesku`, pad, 62);
+  ctx.fillText(`${tgl} · urusanku.id/psikotesku`, pad, 62);
   data.forEach((d, k) => {
     const x = pad + (k % 4) * (s + pad), y = kepala + Math.floor(k / 4) * (s + teks + pad);
     ctx.save(); ctx.translate(x, y);

@@ -93,9 +93,9 @@ async function gambarKartu(d) {
   x.fillStyle = W.abu;
   x.fillRect(0, 984, SISI, 96);
   x.fillStyle = W.tinta;
-  pas(x, 'Latihan psikotes gratis di rahmat24434.github.io/psikotesku', lebar, 34, 400);
+  pas(x, 'Latihan psikotes gratis di urusanku.id/psikotesku', lebar, 34, 400);
   x.textBaseline = 'middle';
-  x.fillText('Latihan psikotes gratis di rahmat24434.github.io/psikotesku', TEPI, 1032);
+  x.fillText('Latihan psikotes gratis di urusanku.id/psikotesku', TEPI, 1032);
 
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
   if (!blob) throw new Error('kanvas');

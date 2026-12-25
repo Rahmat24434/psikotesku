@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Membangun situs statis Psikotesku (GitHub Pages: rahmat24434.github.io/psikotesku/).
+"""Membangun situs statis Psikotesku (GitHub Pages: urusanku.id/psikotesku/).
 Jalankan dari akar repo:  python3 _src/build.py
 """
 import hashlib, html, json, os, re, datetime
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITUS = "https://rahmat24434.github.io/psikotesku/"
+SITUS = "https://urusanku.id/psikotesku/"
 SAWERIA = "https://saweria.co/raditsalju"
 HARI_INI = datetime.date.today().isoformat()
 SAUDARA = [
-    ("https://rahmat24434.github.io/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
-    ("https://rahmat24434.github.io/cvku/", "CVku", "Buat CV ATS dan surat lamaran"),
-    ("https://rahmat24434.github.io/pasfotoku/", "PasFotoku", "Ganti latar pas foto merah atau biru"),
-    ("https://rahmat24434.github.io/suratku/", "Suratku", "Surat izin, pernyataan, dan kuitansi"),
-    ("https://rahmat24434.github.io/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
-    ("https://rahmat24434.github.io/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
-    ("https://rahmat24434.github.io/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
-    ("https://rahmat24434.github.io/pangkatku/", "Pangkatku", "Angka kredit, kenaikan pangkat, dan pensiun PNS"),
-    ("https://rahmat24434.github.io/bendaharaku/", "Bendaharaku", "Hitung pajak belanja dan honorarium"),
+    ("https://urusanku.id/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
+    ("https://urusanku.id/cvku/", "CVku", "Buat CV ATS dan surat lamaran"),
+    ("https://urusanku.id/pasfotoku/", "PasFotoku", "Ganti latar pas foto merah atau biru"),
+    ("https://urusanku.id/suratku/", "Suratku", "Surat izin, pernyataan, dan kuitansi"),
+    ("https://urusanku.id/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
+    ("https://urusanku.id/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
+    ("https://urusanku.id/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
+    ("https://urusanku.id/pangkatku/", "Pangkatku", "Angka kredit, kenaikan pangkat, dan pensiun PNS"),
+    ("https://urusanku.id/bendaharaku/", "Bendaharaku", "Hitung pajak belanja dan honorarium"),
 ]
 
 
@@ -122,7 +122,7 @@ def h_beranda(akar):
 <section class="isi-lebar" style="margin:0 auto"><h2>Pilih latihan</h2>{daftar_tes(akar)}</section>
 <section><h2>Cara latihan yang efektif</h2>
 <p>Latihan singkat tetapi rutin lebih berguna daripada satu sesi panjang sehari sebelum tes. Mulai dengan sesi pendek untuk mengenali polanya, lalu naikkan durasinya sampai mendekati tes sungguhan. Riwayat setiap latihan tersimpan di perangkatmu, jadi kemajuanmu bisa dilihat dari hari ke hari.</p>
-<p>Baca juga <a href="{akar}tips-psikotes/">tips menghadapi psikotes kerja</a>. Bila sedang menyiapkan seleksi CPNS, latihan soal SKD tersedia di <a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener">SiapCPNS</a>.</p>
+<p>Baca juga <a href="{akar}tips-psikotes/">tips menghadapi psikotes kerja</a>. Bila sedang menyiapkan seleksi CPNS, latihan soal SKD tersedia di <a href="https://urusanku.id/siapcpns/" target="_blank" rel="noopener">SiapCPNS</a>.</p>
 {CATATAN}</section>"""
     return {"slug": "", "judul": "Psikotesku: Latihan Psikotes Kerja Online, Kraepelin, Pauli, Deret Angka",
             "desk": "Latihan psikotes kerja gratis: tes Kraepelin dan Pauli dengan grafik hasil, simulasi lengkap dengan skor, tes Wartegg, logika, deret angka, hitungan, dan verbal.",

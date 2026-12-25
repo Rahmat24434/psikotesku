@@ -7,7 +7,7 @@ const KUNCI_SAWERIA = 'psikotesku:ajakan-saweria';
 const HARI = 86400000;
 const SKD_MULAI = Date.UTC(2027, 1, 1, 17); // 2 Februari 2027 pukul 00.00 WIB
 const SKD_SELESAI = Date.UTC(2027, 1, 21, 17); // 22 Februari 2027 pukul 00.00 WIB
-const SIAPCPNS = 'https://rahmat24434.github.io/siapcpns/simulasi/';
+const SIAPCPNS = 'https://urusanku.id/siapcpns/simulasi/';
 
 function baca(k, awal) { try { const v = localStorage.getItem(k); return v == null ? awal : Number(v) || awal; } catch (e) { return awal; } }
 function tulis(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* abaikan */ } }
