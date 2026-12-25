@@ -303,7 +303,7 @@ def h_privasi(akar):
 <li>Semua latihan berjalan di perangkatmu. Jawaban dan hasil tidak dikirim ke server.</li>
 <li>Riwayat latihan disimpan di penyimpanan peramban perangkatmu. Hapus lewat tombol Hapus riwayat di setiap halaman tes.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
-<li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim.</li>
+<li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim. Bila halaman gagal berjalan, pesan galat teknisnya dicatat tanpa isianmu. Kalau kamu menekan tombol suka atau mengirim masukan, pilihan dan tulisanmu disimpan bersama alamat halaman dan jenis perangkat di Google Sheets milik pembuat situs. Nama atau kontak hanya ada bila kamu menulisnya.</li>
 </ul></section>"""
     return {"slug": "privasi/", "judul": "Privasi | Psikotesku", "desk": "Latihan di Psikotesku berjalan di perangkatmu dan tidak dikirim ke server.",
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: hasil latihanmu tetap di perangkatmu."), "isi": isi}
@@ -441,7 +441,7 @@ def kaki(akar):
 <footer class="kaki"><div class="kaki-dalam">
 <div><h2>Latihan</h2><ul>{tes}</ul></div><div><h2>Psikotesku</h2><ul>{lain}</ul></div><div><h2>Alat lain</h2><ul>{sdr}</ul></div>
 <div><h2>Dukung</h2><p>Gratis, tanpa iklan, dan hasil latihanmu tetap di perangkatmu.</p><p><a href="{SAWERIA}" target="_blank" rel="noopener">Dukung di Saweria</a></p></div>
-</div></footer>"""
+</div><p class="pembuat" style="margin:0;padding:6px 20px 26px;text-align:center;font-size:.92em">Bagian dari <a href="https://urusanku.id/">Urusanku</a>. <span style="white-space:nowrap">Created by <b>Rahmat Ridhatullah</b></span></p></footer>"""
 
 
 def ld(h, url):
