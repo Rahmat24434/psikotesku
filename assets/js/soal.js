@@ -73,6 +73,17 @@ export const SINONIM = [
   ['prolog', 'pendahuluan'], ['rasional', 'masuk akal'], ['relevan', 'berkaitan'], ['renovasi', 'pemugaran'], ['sinopsis', 'ringkasan'], ['skeptis', 'ragu-ragu'],
   ['spontan', 'serta-merta'], ['tangguh', 'kuat'], ['tenggat', 'batas waktu'], ['urgen', 'mendesak'], ['vakum', 'kosong'], ['wahana', 'sarana'],
   ['sejahtera', 'makmur'], ['santun', 'sopan'], ['mutakhir', 'terbaru'], ['kendala', 'hambatan'],
+  ['adaptasi', 'penyesuaian'], ['ambigu', 'bermakna ganda'], ['andal', 'dapat dipercaya'], ['anomali', 'ketidakwajaran'], ['aset', 'kekayaan'], ['autentik', 'asli'], ['bias', 'berat sebelah'], ['bonafide', 'tepercaya'],
+  ['cakap', 'mampu'], ['cermat', 'teliti'], ['dampak', 'akibat'], ['degradasi', 'penurunan'], ['dialog', 'percakapan'], ['diskrepansi', 'ketidakcocokan'], ['dominan', 'berpengaruh besar'], ['efektif', 'berhasil guna'],
+  ['efisien', 'berdaya guna'], ['ekspansi', 'perluasan'], ['eksploitasi', 'pemerasan'], ['fleksibel', 'lentur'], ['frustrasi', 'putus asa'], ['fundamental', 'mendasar'], ['geram', 'marah'], ['hampa', 'tak berisi'],
+  ['harmonis', 'selaras'], ['imbas', 'pengaruh'], ['impresif', 'mengesankan'], ['indikasi', 'petunjuk'], ['insentif', 'perangsang kerja'], ['interupsi', 'penyelaan'], ['intuisi', 'bisikan hati'], ['jangkar', 'sauh'],
+  ['kapabel', 'sanggup'], ['kolaborasi', 'kerja sama'], ['komitmen', 'keterikatan'], ['kompensasi', 'ganti rugi'], ['kompetisi', 'persaingan'], ['konsisten', 'ajek'], ['konstan', 'tidak berubah'], ['krusial', 'sangat penting'],
+  ['legal', 'sah'], ['logis', 'dapat diterima nalar'], ['mandiri', 'berdikari'], ['manipulasi', 'kecurangan'], ['mediasi', 'penengahan'], ['mediator', 'penengah'], ['mobilitas', 'pergerakan'], ['motif', 'alasan'],
+  ['netral', 'tidak memihak'], ['norma', 'kaidah'], ['oase', 'sumber air di gurun'], ['opsi', 'pilihan'], ['orientasi', 'peninjauan arah'], ['otonom', 'mengatur diri sendiri'], ['paradoks', 'pertentangan'], ['partisipasi', 'keikutsertaan'],
+  ['pailit', 'bangkrut'], ['peka', 'sensitif'], ['prediksi', 'ramalan'], ['prestise', 'gengsi'], ['prioritas', 'yang didahulukan'], ['probabilitas', 'peluang'], ['proporsional', 'seimbang'], ['ratifikasi', 'pengesahan'],
+  ['refleksi', 'cerminan'], ['reputasi', 'nama baik'], ['revisi', 'perbaikan'], ['saksama', 'penuh perhatian'], ['sangsi', 'bimbang'], ['sanksi', 'hukuman'], ['signifikan', 'berarti'], ['simultan', 'serentak'],
+  ['solidaritas', 'kesetiakawanan'], ['spesifik', 'khusus'], ['stagnan', 'mandek'], ['substansi', 'pokok isi'], ['swasembada', 'mencukupi kebutuhan sendiri'], ['tabiat', 'watak'], ['tendensi', 'kecenderungan'], ['toleransi', 'tenggang rasa'],
+  ['tangkas', 'cekatan'], ['universal', 'umum'], ['upaya', 'ikhtiar'], ['valid', 'sahih'], ['variasi', 'keragaman'], ['verifikasi', 'pemeriksaan kebenaran'], ['visi', 'pandangan ke depan'], ['wabah', 'epidemi'], ['zona', 'wilayah'],
 ];
 export const ANTONIM = [
   ['abstrak', 'konkret'], ['agresif', 'pasif'], ['amatir', 'profesional'], ['apatis', 'peduli'], ['artifisial', 'alami'], ['boros', 'hemat'],
@@ -81,6 +92,14 @@ export const ANTONIM = [
   ['maksimal', 'minimal'], ['moderat', 'ekstrem'], ['objektif', 'subjektif'], ['optimis', 'pesimis'], ['permanen', 'sementara'], ['positif', 'negatif'],
   ['prolog', 'epilog'], ['relatif', 'mutlak'], ['vertikal', 'horizontal'], ['ilegal', 'legal'], ['kreditur', 'debitur'], ['emigrasi', 'imigrasi'],
   ['antipati', 'simpati'], ['sukarela', 'terpaksa'], ['hulu', 'hilir'], ['pasang', 'surut'],
+  ['absen', 'hadir'], ['akut', 'kronis'], ['akselerasi', 'perlambatan'], ['asli', 'palsu'], ['awam', 'ahli'], ['berani', 'penakut'], ['canggih', 'sederhana'], ['cepat', 'lambat'],
+  ['deduktif', 'induktif'], ['deflasi', 'inflasi'], ['depresiasi', 'apresiasi'], ['diterima', 'ditolak'], ['divergen', 'konvergen'], ['ekstern', 'intern'], ['feminin', 'maskulin'], ['fiksi', 'fakta'],
+  ['gagal', 'berhasil'], ['gemuk', 'kurus'], ['gegabah', 'berhati-hati'], ['gelap', 'terang'], ['global', 'lokal'], ['hemat', 'royal'], ['individual', 'kolektif'], ['jinak', 'liar'],
+  ['kasar', 'halus'], ['kompleks', 'simpel'], ['konservatif', 'progresif'], ['kuantitas', 'kualitas'], ['langka', 'melimpah'], ['lancar', 'tersendat'], ['lugas', 'berbelit-belit'], ['maju', 'mundur'],
+  ['modern', 'tradisional'], ['mudah', 'sukar'], ['muram', 'ceria'], ['nomaden', 'menetap'], ['otoriter', 'demokratis'], ['otentik', 'tiruan'], ['pandai', 'bodoh'], ['panjang', 'pendek'],
+  ['pelit', 'dermawan'], ['prematur', 'matang'], ['produsen', 'konsumen'], ['rapat', 'renggang'], ['rapuh', 'kokoh'], ['ramai', 'sunyi'], ['rumit', 'mudah dipahami'],
+  ['segar', 'layu'], ['sekuler', 'keagamaan'], ['fana', 'kekal'], ['serasi', 'janggal'], ['sinkron', 'tidak serempak'], ['sombong', 'rendah hati'], ['sporadis', 'terus-menerus'], ['subur', 'gersang'],
+  ['tajam', 'tumpul'], ['tentatif', 'pasti'], ['teoretis', 'praktis'], ['terbuka', 'tertutup'], ['terpencar', 'terkumpul'], ['tunggal', 'jamak'], ['utopis', 'realistis'], ['vokal', 'pendiam'],
 ];
 export const ANALOGI = [
   ['dokter', 'pasien', 'guru', 'murid', 'orang yang dilayani'], ['pena', 'menulis', 'pisau', 'memotong', 'alat dan gunanya'],
@@ -94,20 +113,39 @@ export const ANALOGI = [
   ['haus', 'minum', 'lelah', 'istirahat', 'keadaan dan penawarnya'], ['celsius', 'suhu', 'kilogram', 'massa', 'satuan dan besarannya'],
   ['buku', 'perpustakaan', 'lukisan', 'galeri', 'benda dan tempat menyimpannya'], ['pilot', 'pesawat', 'nakhoda', 'kapal', 'pengemudi dan kendaraannya'],
   ['gunting', 'kertas', 'gergaji', 'kayu', 'alat dan yang dipotongnya'], ['singa', 'karnivora', 'sapi', 'herbivora', 'hewan dan golongan makanannya'],
+  ['padi', 'petani', 'patung', 'pematung', 'hasil dan orang yang menghasilkannya'], ['kepala', 'topi', 'jari', 'cincin', 'bagian tubuh dan yang dikenakan'], ['ayam', 'telur', 'sapi perah', 'susu', 'hewan dan hasilnya'], ['mobil', 'garasi', 'pesawat terbang', 'hanggar', 'kendaraan dan tempat menyimpannya'],
+  ['surat kabar', 'redaktur', 'sekolah', 'kepala sekolah', 'lembaga dan pemimpinnya'], ['lapar', 'makan', 'mengantuk', 'tidur', 'keadaan dan tindakan yang mengatasinya'], ['gelap', 'lampu', 'gerah', 'kipas angin', 'keadaan dan alat yang mengatasinya'], ['Jepang', 'yen', 'Thailand', 'baht', 'negara dan mata uangnya'],
+  ['kucing', 'mengeong', 'kambing', 'mengembik', 'hewan dan suaranya'], ['kaca', 'pecah', 'kertas', 'sobek', 'benda dan cara rusaknya'], ['tembakau', 'rokok', 'gandum', 'roti', 'bahan dan hasil olahannya'],
+  ['bola', 'tendang', 'kok', 'pukul', 'benda dan cara memainkannya'], ['gitar', 'dipetik', 'biola', 'digesek', 'alat musik dan cara memainkannya'], ['Merapi', 'gunung', 'Kapuas', 'sungai', 'nama dan jenisnya'], ['stasiun', 'kereta api', 'terminal', 'bus', 'tempat dan kendaraannya'],
+  ['hakim', 'pengadilan', 'apoteker', 'apotek', 'pekerjaan dan tempatnya'], ['sepatu', 'pasang', 'telur', 'butir', 'benda dan kata bilangannya'], ['awal', 'akhir', 'terbit', 'terbenam', 'dua kata yang berlawanan'], ['besar', 'raksasa', 'dingin', 'membeku', 'sifat dan tingkat yang lebih kuat'],
+  ['tangan', 'jari tangan', 'pohon', 'ranting', 'keseluruhan dan bagian ujungnya'], ['buku', 'halaman', 'rumah', 'ruangan', 'keseluruhan dan bagiannya'], ['hujan', 'banjir', 'kemarau panjang', 'kekeringan', 'penyebab dan akibatnya'], ['rajin', 'berhasil', 'ceroboh', 'gagal', 'sikap dan akibatnya'],
+  ['kulit', 'pisang', 'cangkang', 'kerang', 'pelindung dan isinya'], ['kereta kuda', 'kuda', 'layang-layang', 'angin', 'benda dan penggeraknya'], ['tinta', 'pulpen', 'bensin', 'sepeda motor', 'isi yang membuat benda bekerja'], ['kompor', 'memasak', 'mesin jahit', 'menjahit baju', 'alat dan kegiatannya'],
+  ['sekretaris', 'organisasi', 'panitera', 'pengadilan negeri', 'pencatat dan lembaganya'], ['kiper', 'gawang', 'satpam', 'gedung', 'penjaga dan yang dijaga'], ['naskah', 'pengarang', 'lagu', 'komponis', 'karya dan penciptanya'], ['fosil', 'paleontologi', 'gempa bumi', 'seismologi', 'objek dan ilmunya'],
+  ['jantung', 'memompa darah', 'paru-paru', 'bernapas', 'organ dan kerjanya'], ['bayi', 'dewasa', 'tunas', 'pohon besar', 'tahap awal dan akhirnya'], ['pasien', 'sembuh', 'pelajar', 'lulus', 'orang dan tujuannya'], ['meteran', 'panjang benda', 'timbangan', 'berat benda', 'alat dan yang diukurnya'],
+  ['nasabah', 'bank', 'penumpang', 'maskapai', 'pengguna dan penyedia jasanya'], ['arang', 'hitam', 'kapas', 'putih', 'benda dan warnanya'], ['garam', 'asin', 'empedu', 'pahit', 'benda dan rasanya'],
 ];
+// Kata yang jawabannya berdekatan maknanya tidak dipasang sebagai pengecoh satu sama lain.
+const DEKAT = `deviasi anomali diskrepansi paradoks|estimasi prediksi hipotesis probabilitas|cakap kapabel mahir tangkas andal|urgen krusial prioritas signifikan dominan fundamental|efektif efisien|konsisten konstan stagnan abadi|dampak imbas dominan
+rasional logis|skeptis sangsi|akurat valid autentik niscaya cermat saksama legal|mediasi mediator netral|vakum hampa|kolaborasi partisipasi solidaritas mufakat|indikasi refleksi ilustrasi|andal bonafide tangguh|imitasi manipulasi fiktif|evaluasi revisi verifikasi renovasi
+harmonis proporsional|norma baku|fundamental substansi krusial|motif insentif|visi orientasi prediksi|simultan spontan|toleransi solidaritas santun|otonom mandiri swasembada|kontemporer mutakhir|mufakat ratifikasi legal|paradoks kompetisi|relevan komitmen|elegan santun impresif|gigih tangguh|frustrasi jemu geram|tabiat tendensi motif|intuisi hipotesis|sinopsis substansi konklusi|peka saksama
+relatif tentatif|abstrak utopis teoretis|boros hemat pelit|permanen fana nomaden labil akut dinamis sporadis|kompleks canggih rumit mudah|gelap muram|agresif vokal berani gegabah|akselerasi cepat lancar maju|sinkron serasi|individual tunggal terpencar divergen eksklusif heterogen terbuka|asli otentik artifisial fiksi
+konservatif modern maju canggih|awam amatir pandai|langka defisit subur|rapuh labil|apatis antipati|global makro mayoritas|segar subur|ramai vokal|optimis utopis|positif pro kontra`.split(/[|\n]/).map((x) => x.split(' '));
+const berdekatan = (a, b) => DEKAT.some((d) => d.includes(a) && d.includes(b));
 function soalPasangan(r, bank, jenis) {
   const [kata, kunciKata] = r.pilih(bank);
-  const lain = r.kocok(bank.filter(([k]) => k !== kata).map(([, x]) => x)).slice(0, 4);
+  const lain = r.kocok(bank.filter(([k]) => k !== kata && !berdekatan(k, kata)).map(([, x]) => x)).slice(0, 4);
   const opsi = r.kocok([kunciKata, ...lain]);
   return { tanya: `${jenis === 'sinonim' ? 'Persamaan kata' : 'Lawan kata'} <b>${kata.toUpperCase()}</b> adalah ...`, opsi, kunci: opsi.indexOf(kunciKata),
     jelas: `${jenis === 'sinonim' ? 'Sinonim' : 'Antonim'} dari ${kata} adalah ${kunciKata}.` };
 }
+const ANALOGI_DEKAT = [['haus', 'lapar', 'gelap'], ['api', 'besar'], ['celsius', 'meteran', 'jam'], ['tangan', 'bayi', 'buku'], ['kiper', 'buku', 'sekretaris', 'hakim'], ['pelukis', 'naskah', 'padi']];
 export function soalVerbal(r, mode = 'campuran') {
   const m = mode === 'campuran' ? r.pilih(['sinonim', 'antonim', 'analogi']) : mode;
   if (m === 'sinonim') return soalPasangan(r, SINONIM, 'sinonim');
   if (m === 'antonim') return soalPasangan(r, ANTONIM, 'antonim');
   const [a, b, c, d, rel] = r.pilih(ANALOGI);
-  const lain = r.kocok(ANALOGI.filter((x) => x[3] !== d).map((x) => x[3])).slice(0, 4);
+  const mirip = (x) => ANALOGI_DEKAT.some((g) => g.includes(x[0]) && g.includes(a));
+  const lain = r.kocok(ANALOGI.filter((x) => x[3] !== d && !mirip(x)).map((x) => x[3])).slice(0, 4);
   const opsi = r.kocok([d, ...lain]);
   return { tanya: `${a.toUpperCase()} : ${b.toUpperCase()} = ${c.toUpperCase()} : ...`, opsi, kunci: opsi.indexOf(d), jelas: `Hubungannya: ${rel}. ${a} : ${b} sama dengan ${c} : ${d}.` };
 }

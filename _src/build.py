@@ -37,31 +37,65 @@ def sidik(b):
     return hashlib.sha1(b if isinstance(b, bytes) else b.encode()).hexdigest()[:10]
 
 
-URUT = ["acak", "riwayat", "grafik", "soal", "logika", "koran", "pilihan", "wartegg", "simulasi", "bagikan", "ajakan", "app"]
-V = {}
-for n in URUT:
-    p = f"assets/js/{n}.js"
-    s = re.sub(r"from '\./([\w-]+)\.js(\?v=[0-9a-f]+)?'", lambda m: f"from './{m.group(1)}.js?v={V[m.group(1)]}'", baca(p))
-    tulis(p, s)
+# Versi tiap modul mengikuti isinya dan modul yang diimpornya, jadi modul yang diimpor harus diberi versi lebih dulu.
+IMPOR = re.compile(r"(from |import\()'\./([\w-]+)\.js(?:\?v=[0-9a-f]+)?'")
+MODUL = {f[:-3]: baca(f"assets/js/{f}") for f in sorted(os.listdir(os.path.join(AKAR, "assets/js"))) if f.endswith(".js")}
+URUT, V = [], {}
+
+
+def beri_versi(n, jejak=()):
+    if n in V:
+        return
+    assert n not in jejak, f"impor melingkar: {jejak + (n,)}"
+    for m in IMPOR.finditer(MODUL[n]):
+        beri_versi(m.group(2), jejak + (n,))
+    s = IMPOR.sub(lambda m: f"{m.group(1)}'./{m.group(2)}.js?v={V[m.group(2)]}'", MODUL[n])
+    tulis(f"assets/js/{n}.js", s)
     V[n] = sidik(s)
+    URUT.append(n)
+
+
+for _n in MODUL:
+    beri_versi(_n)
 V["css"] = sidik(baca("assets/css/style.css"))
 VERSI = sidik(json.dumps(V, sort_keys=True))
 
 LOGO = ('<svg viewBox="0 0 30 34" aria-hidden="true"><rect x="3" y="2" width="24" height="30" rx="3" fill="#fff" stroke="#22252A" stroke-width="2"/>'
         '<rect x="8" y="12.5" width="14" height="9" rx="1.5" fill="#D4F25C"/><g font-family="Arial, sans-serif" font-weight="700" font-size="7.2" fill="#22252A" text-anchor="middle">'
         '<text x="15" y="10">4</text><text x="15" y="19.4">7</text><text x="15" y="28.6">9</text></g></svg>')
-NAV = [("", "Beranda"), ("simulasi-psikotes/", "Simulasi"), ("tes-kraepelin/", "Kraepelin"), ("tes-pauli/", "Pauli"), ("tes-wartegg/", "Wartegg"), ("tips-psikotes/", "Tips")]
-TES = [
-    ("simulasi-psikotes/", "Simulasi lengkap", "Deret, hitungan, verbal, logika, ketelitian, dan Kraepelin dalam satu sesi dengan skor akhir.", "Sekitar 12 atau 24 menit"),
-    ("tes-kraepelin/", "Tes Kraepelin", "Jumlahkan angka berdekatan dari bawah ke atas, pindah lajur sesuai aba-aba.", "2,5 sampai 20 menit"),
-    ("tes-pauli/", "Tes Pauli", "Mirip Kraepelin, dari atas ke bawah, dengan garis setiap beberapa menit.", "5 sampai 60 menit"),
-    ("deret-angka/", "Deret angka", "Tebak angka berikutnya dari pola bilangan, lengkap dengan pembahasan.", "5 sampai 15 menit"),
-    ("hitungan-cepat/", "Hitungan cepat", "Penjumlahan, perkalian, persen, dan pecahan tanpa kalkulator.", "5 atau 10 menit"),
-    ("tes-verbal/", "Tes verbal", "Sinonim, antonim, dan analogi kata.", "6 atau 12 menit"),
-    ("tes-ketelitian/", "Tes ketelitian", "Bandingkan dua tulisan: sama atau beda, secepat dan setepat mungkin.", "1 sampai 5 menit"),
-    ("tes-logika/", "Tes logika", "Silogisme, jika-maka, ingkaran, dan soal urutan dengan pembahasan.", "6 atau 12 menit"),
-    ("tes-wartegg/", "Tes Wartegg", "Lanjutkan tanda di 8 kotak menjadi gambar, lalu unduh lembarnya.", "Bebas atau 25 menit"),
+NAV = [("", "Beranda"), ("simulasi-psikotes/", "Simulasi"), ("tes-kraepelin/", "Kraepelin"), ("tes-pauli/", "Pauli"), ("tes-gambar/", "Tes gambar"), ("tes-ist/", "IST"), ("tes-kepribadian/", "Kepribadian"), ("tips-psikotes/", "Tips")]
+from halaman_tes import KEPRIBADIAN, buat as buat_halaman_tes  # noqa: E402
+KELOMPOK = [
+    ("Simulasi lengkap", [
+        ("simulasi-psikotes/", "Simulasi psikotes kerja", "Sembilan bagian dari deret angka sampai Kraepelin dalam satu sesi dengan skor akhir.", "Sekitar 12 atau 40 menit"),
+        ("tes-ist/", "Latihan tes IST", "Sembilan subtes SE sampai ME dengan waktu masing-masing dan profil hasil.", "20, 36, atau 72 menit"),
+        ("tes-iq/", "Latihan tes IQ", "Soal gambar, angka, kata, logika, dan ruang dengan pembahasan.", "11 atau 22 menit")]),
+    ("Angka dan hitungan", [
+        ("tes-kraepelin/", "Tes Kraepelin", "Jumlahkan angka berdekatan dari bawah ke atas, pindah lajur sesuai aba-aba.", "2,5 sampai 20 menit"),
+        ("tes-pauli/", "Tes Pauli", "Mirip Kraepelin, dari atas ke bawah, dengan garis setiap beberapa menit.", "5 sampai 60 menit"),
+        ("deret-angka/", "Deret angka", "Tebak angka berikutnya dari pola bilangan, lengkap dengan pembahasan.", "5 sampai 15 menit"),
+        ("hitungan-cepat/", "Hitungan cepat", "Penjumlahan, perkalian, persen, dan pecahan tanpa kalkulator.", "5 atau 10 menit"),
+        ("soal-cerita/", "Soal cerita dan tabel", "Kecepatan, diskon, perbandingan, serta membaca tabel dan grafik.", "8 atau 16 menit"),
+        ("lembar-kraepelin/", "Lembar Kraepelin PDF", "Cetak lembar angka acak dan kunci jawabannya di kertas A4.", "Siap cetak")]),
+    ("Gambar dan ruang", [
+        ("tes-gambar/", "Tes gambar", "Deret gambar, matriks, gambar yang berbeda, dan letak titik gaya CFIT.", "3 sampai 12 menit"),
+        ("tes-spasial/", "Tes spasial", "Jaring-jaring kubus, putaran dan cermin, menghitung kubus, dan potongan bangun.", "6 atau 12 menit")]),
+    ("Kata dan logika", [
+        ("tes-verbal/", "Tes verbal", "Sinonim, antonim, analogi, kelompok kata, dan melengkapi kalimat.", "6 atau 12 menit"),
+        ("tes-logika/", "Tes logika", "Silogisme, jika-maka, ingkaran, dan soal urutan dengan pembahasan.", "6 atau 12 menit")]),
+    ("Ingatan dan konsentrasi", [
+        ("tes-hafalan/", "Tes hafalan", "Hafalkan kata per kelompok atau uji rentang angka yang bisa kamu ingat.", "2 sampai 9 menit"),
+        ("tes-ketelitian/", "Tes ketelitian", "Bandingkan dua tulisan: sama atau beda, secepat dan setepat mungkin.", "1 sampai 5 menit"),
+        ("tes-konsentrasi/", "Tes konsentrasi", "Tabel Schulte, warna kata, dan titik empat.", "1 sampai 5 menit"),
+        ("tes-reaksi/", "Kecepatan reaksi", "Ukur reaksimu terhadap warna atau bunyi dalam milidetik.", "1 menit")]),
+    ("Menggambar", [
+        ("tes-wartegg/", "Tes Wartegg", "Lanjutkan tanda di 8 kotak menjadi gambar, lalu unduh lembarnya.", "Bebas atau 25 menit"),
+        ("tes-gambar-orang-pohon/", "Menggambar orang dan pohon", "Latihan DAP, BAUM, dan HTP dengan daftar periksa.", "Bebas, 10, atau 15 menit")]),
+    ("Kepribadian dan minat", KEPRIBADIAN),
+    ("Pemeriksaan lain", [("tes-buta-warna/", "Tes buta warna", "Dua belas pelat titik warna acak untuk penyaringan awal.", "2 menit")]),
 ]
+TES = [t for _, ts in KELOMPOK for t in ts]
+POPULER = ["tes-kraepelin/", "simulasi-psikotes/", "tes-gambar/", "tes-ist/", "deret-angka/", "tes-disc/"]
 
 
 def saudara_html():
@@ -72,8 +106,18 @@ def faq(d):
     return '<dl class="faq">' + "".join(f"<dt>{q}</dt><dd>{a}</dd>" for q, a in d) + "</dl>"
 
 
+def kartu_tes(akar, ts):
+    return '<ul class="daftar-tes">' + "".join(f'<li><a href="{akar}{s}"><b>{n}</b><span>{d}</span><small>{w}</small></a></li>' for s, n, d, w in ts) + "</ul>"
+
+
 def daftar_tes(akar, kecuali=None):
-    return '<ul class="daftar-tes">' + "".join(f'<li><a href="{akar}{s}"><b>{n}</b><span>{d}</span><small>{w}</small></a></li>' for s, n, d, w in TES if s != kecuali) + "</ul>"
+    """Tes sekelompok lebih dulu, lalu yang populer, sampai enam kartu."""
+    if kecuali is None:
+        return "".join(f"<h3>{k}</h3>{kartu_tes(akar, ts)}" for k, ts in KELOMPOK)
+    dekat = next((ts for _, ts in KELOMPOK if any(t[0] == kecuali for t in ts)), [])
+    pilih = [t for t in dekat if t[0] != kecuali] + [t for p in POPULER for t in TES if t[0] == p]
+    unik = list({t[0]: t for t in pilih if t[0] != kecuali}.values())[:6]
+    return kartu_tes(akar, unik) + f'<p><a href="{akar}#semua-tes">Lihat semua {len(TES)} latihan</a></p>'
 
 
 def kartu(nama, opsi, pilih):
@@ -109,7 +153,7 @@ def h_beranda(akar):
 <section class="pembuka" aria-labelledby="judul">
   <div>
     <h1 id="judul">Latihan psikotes kerja, langsung di HP</h1>
-    <p class="lede">Simulasi tes Kraepelin dan Pauli dengan aba-aba pindah dan grafik hasil kerja, simulasi psikotes lengkap dengan skor akhir, tes Wartegg, logika, deret angka, hitungan cepat, verbal, dan ketelitian. Gratis, tanpa daftar.</p>
+    <p class="lede">{len(TES)} latihan: tes Kraepelin dan Pauli dengan grafik hasil kerja, tes gambar, IST, deret angka, logika, verbal, hafalan, Wartegg, sampai tes kepribadian DISC dan 16 tipe. Gratis, tanpa daftar.</p>
     <div class="deret"><a class="tombol tombol-utama" href="{akar}tes-kraepelin/">Mulai tes Kraepelin</a><a class="tombol" href="{akar}simulasi-psikotes/">Coba simulasi lengkap</a></div>
   </div>
   <div class="demo-kotak">
@@ -117,15 +161,15 @@ def h_beranda(akar):
     <p class="kecil">Jumlahkan dua angka yang disorot, ketuk angka terakhir hasilnya. Contoh: 7 + 8 = 15, ketuk 5.</p>
     <div id="demo"><noscript><p>Aktifkan JavaScript untuk mencoba.</p></noscript></div>
   </div>
-</section>"""
+</section>
+<section class="kelompok-tes" id="semua-tes"><h2>Pilih latihan</h2>{daftar_tes(akar)}</section>"""
     isi = f"""
-<section class="isi-lebar" style="margin:0 auto"><h2>Pilih latihan</h2>{daftar_tes(akar)}</section>
 <section><h2>Cara latihan yang efektif</h2>
 <p>Latihan singkat tetapi rutin lebih berguna daripada satu sesi panjang sehari sebelum tes. Mulai dengan sesi pendek untuk mengenali polanya, lalu naikkan durasinya sampai mendekati tes sungguhan. Riwayat setiap latihan tersimpan di perangkatmu, jadi kemajuanmu bisa dilihat dari hari ke hari.</p>
 <p>Baca juga <a href="{akar}tips-psikotes/">tips menghadapi psikotes kerja</a>. Bila sedang menyiapkan seleksi CPNS, latihan soal SKD tersedia di <a href="https://urusanku.id/siapcpns/" target="_blank" rel="noopener">SiapCPNS</a>.</p>
 {CATATAN}</section>"""
-    return {"slug": "", "judul": "Psikotesku: Latihan Psikotes Kerja Online, Kraepelin, Pauli, Deret Angka",
-            "desk": "Latihan psikotes kerja gratis: tes Kraepelin dan Pauli dengan grafik hasil, simulasi lengkap dengan skor, tes Wartegg, logika, deret angka, hitungan, dan verbal.",
+    return {"slug": "", "judul": "Psikotesku: Latihan Psikotes Kerja Online Gratis, Kraepelin sampai IST",
+            "desk": f"{len(TES)} latihan psikotes gratis: Kraepelin, Pauli, tes gambar, IST, deret angka, logika, Wartegg, DISC, dan simulasi lengkap dengan skor dan pembahasan.",
             "jenis": "situs", "alat": alat, "isi": isi}
 
 
@@ -238,8 +282,8 @@ def isi_hitung(akar):
 
 def isi_verbal(akar):
     return """
-<section><h2>Tiga jenis soal verbal</h2>
-<p><b>Sinonim</b> meminta kata yang artinya sama atau paling mirip, misalnya <i>kendala</i> dan <i>hambatan</i>. <b>Antonim</b> meminta lawan kata, misalnya <i>boros</i> dan <i>hemat</i>. <b>Analogi</b> meminta pasangan kata dengan hubungan yang sama, misalnya <i>pena : menulis = pisau : memotong</i>, yaitu alat dan gunanya.</p>
+<section><h2>Jenis soal verbal</h2>
+<p><b>Sinonim</b> meminta kata yang artinya sama atau paling mirip, misalnya <i>kendala</i> dan <i>hambatan</i>. <b>Antonim</b> meminta lawan kata, misalnya <i>boros</i> dan <i>hemat</i>. <b>Analogi</b> meminta pasangan kata dengan hubungan yang sama, misalnya <i>pena : menulis = pisau : memotong</i>, yaitu alat dan gunanya. Tiga jenis lain sering muncul di tes IST: mencari kata yang <b>tidak sekelompok</b>, mencari <b>persamaan dua kata</b>, dan <b>melengkapi kalimat</b>.</p>
 <p>Pada analogi, rumuskan dulu hubungan pasangan pertama dalam satu kalimat, lalu cari pilihan yang cocok dengan kalimat itu. Pada sinonim dan antonim, baca semua pilihan sebelum menjawab karena pilihan yang terlihat benar belum tentu yang paling tepat.</p></section>"""
 
 
@@ -284,7 +328,7 @@ def h_tips(akar):
 </ul></section>
 <section><h2>Jenis psikotes yang sering dijumpai</h2>
 <p>Selain tes Kraepelin dan Pauli, seleksi kerja di Indonesia sering memakai tes kemampuan seperti deret angka, hitungan, dan verbal; tes menggambar seperti menggambar orang, pohon, atau melanjutkan gambar dalam kotak; serta kuesioner kepribadian dan gaya kerja. Jenis dan urutannya berbeda di setiap perusahaan dan lembaga.</p>
-<p>Di Psikotesku kamu bisa melatih tes yang hasilnya bisa diukur, yaitu Kraepelin, Pauli, deret, hitungan, verbal, logika, dan ketelitian, serta membiasakan diri dengan tes menggambar Wartegg. Untuk merasakan sesi yang berurutan seperti tes sungguhan, coba <a href="{akar}simulasi-psikotes/">simulasi psikotes lengkap</a>.</p></section>
+<p>Di Psikotesku kamu bisa melatih hampir semuanya: <a href="{akar}tes-kraepelin/">Kraepelin</a>, <a href="{akar}tes-pauli/">Pauli</a>, deret, hitungan, verbal, logika, <a href="{akar}tes-gambar/">gambar</a>, <a href="{akar}tes-spasial/">ruang</a>, dan <a href="{akar}tes-hafalan/">hafalan</a>, serta membiasakan diri dengan <a href="{akar}tes-wartegg/">Wartegg</a>, <a href="{akar}tes-gambar-orang-pohon/">menggambar orang dan pohon</a>, dan <a href="{akar}tes-kepribadian/">tes kepribadian</a>. Untuk merasakan sesi yang berurutan seperti tes sungguhan, coba <a href="{akar}simulasi-psikotes/">simulasi psikotes lengkap</a>.</p></section>
 <section><h2>Mulai latihan</h2>{daftar_tes(akar)}</section>{CATATAN}"""
     return {"slug": "tips-psikotes/", "judul": "Tips Psikotes Kerja: Persiapan, Saat Tes, dan Jenis Tesnya | Psikotesku",
             "desk": "Tips menghadapi psikotes kerja: persiapan sebelum hari tes, cara mengerjakan tes berwaktu, dan jenis psikotes yang sering dijumpai di seleksi kerja.",
@@ -292,7 +336,7 @@ def h_tips(akar):
 
 
 def h_tentang(akar):
-    isi = f"""<section><p>Psikotesku adalah tempat latihan psikotes kerja yang gratis dan bisa dipakai langsung di HP. Soal deret angka, hitungan, logika, dan ketelitian dibuat acak setiap kali latihan, jadi kamu tidak menghafal soal yang sama. Gambar di latihan Wartegg hanya tersimpan di perangkatmu selama latihan berlangsung.</p>
+    isi = f"""<section><p>Psikotesku adalah tempat latihan psikotes kerja yang gratis dan bisa dipakai langsung di HP. Soal angka, gambar, ruang, logika, dan ketelitian dibuat acak setiap kali latihan, jadi kamu tidak menghafal soal yang sama. Pernyataan di tes kepribadian ditulis sendiri untuk latihan. Gambar di latihan menggambar hanya tersimpan di perangkatmu selama latihan berlangsung.</p>
 <p>Psikotesku bukan alat diagnosis dan tidak menggantikan penilaian psikolog. Bila bermanfaat, kamu bisa <a href="{SAWERIA}" target="_blank" rel="noopener">mendukung lewat Saweria</a>. Huruf Atkinson Hyperlegible dipakai dengan lisensi SIL Open Font License.</p></section>"""
     return {"slug": "tentang/", "judul": "Tentang Psikotesku", "desk": "Psikotesku adalah tempat latihan psikotes kerja yang gratis: Kraepelin, Pauli, deret angka, dan lainnya.",
             "jenis": "artikel", "alat": kepala_artikel("Tentang Psikotesku", "Tempat latihan psikotes kerja yang gratis."), "isi": isi}
@@ -378,9 +422,9 @@ def h_wartegg(akar):
 
 
 def h_simulasi(akar):
-    peng = kartu("Paket simulasi", [("jenis-sim", "lengkap", "Lengkap", "6 bagian, sekitar 24 menit"), ("jenis-sim", "singkat", "Singkat", "6 bagian, sekitar 12 menit")], "lengkap")
-    alat = ruang("simulasi", "Simulasi psikotes kerja lengkap", "Enam bagian berurutan seperti sesi psikotes sungguhan: deret angka, hitungan cepat, verbal, logika, ketelitian, dan Kraepelin. Di akhir ada skor, hasil tiap bagian, dan pembahasan.",
-                 ["Kerjakan keenam bagian secara berurutan. Setiap bagian punya batas waktu sendiri.",
+    peng = kartu("Paket simulasi", [("jenis-sim", "singkat", "Singkat", "6 bagian, sekitar 12 menit"), ("jenis-sim", "lengkap", "Lengkap", "9 bagian, sekitar 40 menit")], "singkat")
+    alat = ruang("simulasi", "Simulasi psikotes kerja lengkap", "Beberapa bagian berurutan seperti sesi psikotes sungguhan: angka, kata, logika, gambar, ruang, hafalan, ketelitian, dan Kraepelin. Di akhir ada skor, hasil tiap bagian, dan pembahasan.",
+                 ["Kerjakan semua bagian secara berurutan. Setiap bagian punya batas waktu sendiri.",
                   "Di antara bagian ada jeda. Waktu bagian berikutnya baru berjalan setelah kamu menekan Mulai.",
                   "Siapkan kertas buram untuk berhitung dan cari tempat yang tenang.",
                   "Di akhir, kamu mendapat skor tes kemampuan, hasil tiap bagian, saran latihan, dan pembahasan soal."], peng, suara=True)
@@ -393,20 +437,23 @@ def h_simulasi(akar):
 <tr><td><a href="{akar}hitungan-cepat/">Hitungan cepat</a></td><td>10 soal, 4 menit</td><td>5 soal, 2 menit</td></tr>
 <tr><td><a href="{akar}tes-verbal/">Verbal</a></td><td>10 soal, 4 menit</td><td>5 soal, 2 menit</td></tr>
 <tr><td><a href="{akar}tes-logika/">Logika</a></td><td>10 soal, 6 menit</td><td>5 soal, 3 menit</td></tr>
+<tr><td><a href="{akar}tes-gambar/">Gambar</a></td><td>8 soal, 4 menit</td><td>-</td></tr>
+<tr><td><a href="{akar}tes-spasial/">Ruang</a></td><td>8 soal, 5 menit</td><td>-</td></tr>
+<tr><td><a href="{akar}tes-hafalan/">Hafalan</a></td><td>12 kata, 1,5 + 3 menit</td><td>-</td></tr>
 <tr><td><a href="{akar}tes-ketelitian/">Ketelitian</a></td><td>2 menit</td><td>1 menit</td></tr>
 <tr><td><a href="{akar}tes-kraepelin/">Kraepelin</a></td><td>10 lajur, 15 detik per lajur</td><td>6 lajur, 15 detik per lajur</td></tr>
 </tbody></table></div></section>
 <section><h2>Cara membaca skornya</h2>
-<p>Skor tes kemampuan adalah rata-rata nilai empat bagian pilihan ganda, yaitu deret angka, hitungan, verbal, dan logika. Nilai tiap bagian adalah persentase jawaban benar. Ketelitian dan Kraepelin ditampilkan terpisah karena keduanya mengukur kecepatan dan ketepatan kerja, bukan banyaknya soal yang benar.</p>
+<p>Skor tes kemampuan adalah rata-rata nilai semua bagian pilihan ganda, termasuk gambar, ruang, dan hafalan pada paket lengkap. Nilai tiap bagian adalah persentase jawaban benar. Ketelitian dan Kraepelin ditampilkan terpisah karena keduanya mengukur kecepatan dan ketepatan kerja, bukan banyaknya soal yang benar.</p>
 <p>Ulangi simulasi beberapa hari sekali dan bandingkan hasilnya di riwayat. Bagian dengan nilai terendah adalah bagian yang paling perlu dilatih lewat halaman latihannya masing-masing.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Apakah simulasi ini sama dengan psikotes perusahaan?", "Susunannya dibuat mirip dengan tes yang sering dijumpai, tetapi setiap perusahaan memakai jenis tes, urutan, dan waktu yang berbeda. Gunakan simulasi ini untuk melatih ritme dan ketahanan."),
         ("Bolehkah berhenti di tengah?", "Boleh. Jeda di antara bagian bisa dipakai untuk istirahat sebentar. Bila halaman ditutup, simulasi harus diulang dari awal."),
-        ("Apakah tes kepribadian dan menggambar ikut disimulasikan?", "Tidak, karena tes itu tidak punya jawaban benar dan salah. Untuk membiasakan diri dengan tes menggambar, gunakan latihan tes Wartegg."),
+        ("Apakah tes kepribadian dan menggambar ikut disimulasikan?", f'Tidak, karena tes itu tidak punya jawaban benar dan salah. Latihannya tersedia terpisah: <a href="{akar}tes-wartegg/">tes Wartegg</a>, <a href="{akar}tes-gambar-orang-pohon/">menggambar orang dan pohon</a>, serta <a href="{akar}tes-kepribadian/">tes kepribadian</a>.'),
     ])}</section>{CATATAN}
 <section><h2>Latihan lain</h2>{daftar_tes(akar, "simulasi-psikotes/")}</section>"""
     return {"slug": "simulasi-psikotes/", "judul": "Simulasi Psikotes Kerja Online Lengkap dengan Skor Akhir | Psikotesku",
-            "desk": "Simulasi psikotes kerja online gratis: deret angka, hitungan, verbal, logika, ketelitian, dan Kraepelin berurutan, lalu skor akhir, saran latihan, dan pembahasan.",
+            "desk": "Simulasi psikotes kerja online gratis: angka, verbal, logika, gambar, ruang, hafalan, ketelitian, dan Kraepelin berurutan, lalu skor akhir dan pembahasan.",
             "jenis": "alat", "alat": alat, "isi": isi}
 
 
@@ -420,26 +467,26 @@ HALAMAN = [h_beranda, h_kraepelin, h_pauli,
                 "Latihan hitungan cepat untuk psikotes dan tes kemampuan numerik: soal acak berwaktu dengan pembahasan, tanpa kalkulator.",
                 CARA_PG, [("paket", "15x5", "15 soal", "5 menit"), ("paket", "30x10", "30 soal", "10 menit")], isi_hitung),
            h_pg("verbal", "tes-verbal/", "Latihan Tes Verbal: Sinonim, Antonim, dan Analogi | Psikotesku", "Latihan tes verbal",
-                "Sinonim, antonim, dan analogi kata untuk tes kemampuan verbal. Pilih jenis soalnya atau kerjakan campuran.",
-                "Latihan tes verbal psikotes: sinonim, antonim, dan analogi kata dengan waktu terbatas dan pembahasan. Gratis tanpa daftar.",
+                "Sinonim, antonim, analogi, kata yang tidak sekelompok, persamaan kata, dan melengkapi kalimat. Pilih jenisnya atau kerjakan campuran.",
+                "Latihan tes verbal psikotes: sinonim, antonim, analogi, kelompok kata, dan melengkapi kalimat dengan waktu terbatas dan pembahasan. Gratis tanpa daftar.",
                 CARA_PG, [("paket", "15x6", "15 soal", "6 menit"), ("paket", "30x12", "30 soal", "12 menit")], isi_verbal,
-                mode=[("campuran", "Campuran"), ("sinonim", "Sinonim (persamaan kata)"), ("antonim", "Antonim (lawan kata)"), ("analogi", "Analogi")]),
+                mode=[("campuran", "Campuran"), ("sinonim", "Sinonim (persamaan kata)"), ("antonim", "Antonim (lawan kata)"), ("analogi", "Analogi (hubungan kata)"), ("kelompok", "Kata yang tidak sekelompok"), ("persamaan", "Persamaan dua kata"), ("kalimat", "Melengkapi kalimat")]),
            h_pg("logika", "tes-logika/", "Latihan Soal Logika Psikotes: Silogisme dan Penalaran | Psikotesku", "Latihan soal logika",
                 "Silogisme, jika-maka, ingkaran, dan soal urutan. Anggap semua pernyataan benar, lalu pilih kesimpulan yang pasti benar.",
                 "Latihan soal logika untuk psikotes kerja dan tes potensi: silogisme, penalaran jika-maka, ingkaran, dan soal urutan, soal acak dengan pembahasan.",
                 CARA_PG, [("paket", "10x6", "10 soal", "6 menit"), ("paket", "20x12", "20 soal", "12 menit")], isi_logika,
                 mode=[("campuran", "Campuran"), ("silogisme", "Silogisme (semua, sebagian, tidak ada)"), ("implikasi", "Jika-maka, atau, dan ingkaran"), ("urutan", "Urutan dan posisi")]),
-           h_wartegg, h_simulasi,
-           h_ketelitian, h_tips, h_tentang, h_privasi]
+           h_wartegg, h_simulasi, h_ketelitian,
+           *buat_halaman_tes(globals()), h_tips, h_tentang, h_privasi]
 
 
 def kaki(akar):
-    tes = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n, *_ in TES)
-    lain = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tips-psikotes/", "Tips psikotes"), ("tentang/", "Tentang"), ("privasi/", "Privasi")])
+    tes = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n, *_ in TES if s not in {k[0] for k in KEPRIBADIAN})
+    lain = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tes-kepribadian/", "Tes kepribadian")] + [(k[0], k[1]) for k in KEPRIBADIAN] + [("tips-psikotes/", "Tips psikotes"), ("tentang/", "Tentang"), ("privasi/", "Privasi")])
     sdr = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}: {d[0].lower() + d[1:]}</a></li>' for u, n, d in SAUDARA)
     return f"""
 <footer class="kaki"><div class="kaki-dalam">
-<div><h2>Latihan</h2><ul>{tes}</ul></div><div><h2>Psikotesku</h2><ul>{lain}</ul></div><div><h2>Alat lain</h2><ul>{sdr}</ul></div>
+<div><h2>Latihan</h2><ul>{tes}</ul></div><div><h2>Kepribadian dan lainnya</h2><ul>{lain}</ul></div><div><h2>Alat lain</h2><ul>{sdr}</ul></div>
 <div><h2>Dukung</h2><p>Gratis, tanpa iklan, dan hasil latihanmu tetap di perangkatmu.</p><p><a href="{SAWERIA}" target="_blank" rel="noopener">Dukung di Saweria</a></p></div>
 </div><p class="pembuat" style="margin:0;padding:6px 20px 26px;text-align:center;font-size:.92em">Bagian dari <a href="https://urusanku.id/">Urusanku</a>. <span style="white-space:nowrap">Created by <b>Rahmat Ridhatullah</b></span></p></footer>"""
 
@@ -490,7 +537,7 @@ def halaman(fn):
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ld(h, url)}</script>
 </head>
-<body>
+<body{f' class="{h["badan"]}"' if h.get("badan") else ''}>
 <a class="lewati" href="#isi-utama">Langsung ke isi</a>
 <header class="kepala-situs"><a class="merek" href="{akar}">{LOGO}<span>Psikotesku</span></a><nav class="navigasi" aria-label="Menu utama">{nav}</nav></header>
 <main id="isi-utama">
@@ -506,6 +553,9 @@ def halaman(fn):
 </body>
 </html>
 """
+
+
+INTI_JS = {"acak", "riwayat", "grafik", "soal", "logika", "koran", "pilihan", "bagikan", "ajakan", "app"}
 
 
 def bangun():
@@ -526,11 +576,11 @@ def bangun():
     tulis("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITUS}sitemap.xml\n")
     tulis("manifest.webmanifest", json.dumps({
         "name": "Psikotesku: latihan psikotes kerja", "short_name": "Psikotesku", "lang": "id",
-        "description": "Latihan tes Kraepelin, Pauli, deret angka, dan lainnya.", "start_url": "./", "scope": "./", "display": "standalone",
+        "description": "Latihan tes Kraepelin, Pauli, tes gambar, IST, deret angka, dan tes kepribadian.", "start_url": "./", "scope": "./", "display": "standalone",
         "background_color": "#FFFFFF", "theme_color": "#22252A",
         "icons": [{"src": "assets/img/ikon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "assets/img/ikon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "assets/img/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=2))
-    inti = ["./", f"assets/css/style.css?v={V['css']}", "assets/img/favicon.svg", "manifest.webmanifest"] + [f"assets/js/{n}.js?v={V[n]}" for n in URUT] + \
+    inti = ["./", f"assets/css/style.css?v={V['css']}", "assets/img/favicon.svg", "manifest.webmanifest"] + [f"assets/js/{n}.js?v={V[n]}" for n in URUT if n in INTI_JS] + \
         [f"assets/fonts/{f}" for f in sorted(os.listdir(os.path.join(AKAR, "assets/fonts")))]
     tulis("sw.js", baca("_src/sw.template.js").replace("__VERSI__", VERSI).replace("__INTI__", json.dumps(inti)))
     print(f"{len(slugs)} halaman, versi {VERSI}")

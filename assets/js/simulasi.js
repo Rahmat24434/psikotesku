@@ -1,30 +1,52 @@
 // Simulasi psikotes kerja: beberapa bagian berurutan seperti sesi tes sungguhan,
-// lalu satu ringkasan dengan skor akhir dan saran latihan.
+// lalu satu ringkasan dengan skor akhir dan saran latihan. Dipakai juga untuk latihan tes IST dan latihan tes IQ.
 import { el, angka, waktu } from './acak.js?v=829d08ebc1';
-import { tesPilihan, hasilPilihan, tesTeliti } from './pilihan.js?v=b978fde59e';
+import { tesPilihan, hasilPilihan, tesTeliti } from './pilihan.js?v=2fd4fe31de';
 import { papanKoran, ringkas } from './koran.js?v=1d3041029e';
 import { grafikGaris } from './grafik.js?v=6600371ecf';
+import { soalGambar } from './figur.js?v=2c47116351';
+import { soalRuang } from './ruang.js?v=4b090459d7';
+import { soalKalimat, soalKelompok, soalPersamaan } from './kata.js?v=a31ce43b92';
+import { soalNumerik, soalCerita } from './cerita.js?v=c12f0fdcb6';
+import { layarHafal } from './hafal.js?v=d733076dd8';
+
+const B = {
+  deret: { jenis: 'pg', tes: 'deret', nama: 'Deret angka', link: 'deret-angka/', cara: 'Tentukan angka berikutnya dari pola bilangan.' },
+  hitungan: { jenis: 'pg', tes: 'hitungan', nama: 'Hitungan cepat', link: 'hitungan-cepat/', cara: 'Hitung tanpa kalkulator. Kertas buram boleh dipakai.' },
+  cerita: { jenis: 'pg', buat: soalNumerik, nama: 'Soal cerita dan tabel', link: 'soal-cerita/', cara: 'Ubah cerita atau tabel menjadi hitungan, lalu pilih hasilnya.' },
+  verbal: { jenis: 'pg', tes: 'verbal', nama: 'Verbal', link: 'tes-verbal/', cara: 'Sinonim, antonim, dan analogi kata.' },
+  logika: { jenis: 'pg', tes: 'logika', nama: 'Logika', link: 'tes-logika/', cara: 'Anggap semua pernyataan benar, lalu pilih kesimpulan yang pasti benar.' },
+  gambar: { jenis: 'pg', buat: soalGambar, nama: 'Gambar', link: 'tes-gambar/', cara: 'Cari aturan pada gambar, lalu pilih gambar yang tepat.' },
+  ruang: { jenis: 'pg', buat: soalRuang, nama: 'Ruang', link: 'tes-spasial/', cara: 'Bayangkan bangun diputar, dilipat, atau disusun.' },
+  hafal: { jenis: 'hafal', nama: 'Hafalan', link: 'tes-hafalan/', cara: 'Hafalkan daftar kata dan kelompoknya, lalu jawab pertanyaannya.' },
+  teliti: { jenis: 'teliti', nama: 'Ketelitian', link: 'tes-ketelitian/', cara: 'Ketuk Sama bila dua tulisan persis sama, Beda bila ada yang berbeda.' },
+  koran: { jenis: 'koran', nama: 'Kraepelin', link: 'tes-kraepelin/', cara: 'Jumlahkan dua angka berdekatan dari bawah ke atas dan ketuk angka terakhir hasilnya. Lajur berganti otomatis.' },
+};
+const pg = (k, jumlah, menit, lain = {}) => ({ ...B[k], jumlah, menit, ...lain }), hafal = (nKelompok, nKata, detik, menit, lain = {}) => ({ ...B.hafal, nKelompok, nKata, detikHafal: detik, menit, jumlah: nKelompok * nKata, ...lain });
+const teliti = (menit) => ({ ...B.teliti, menit }), koran = (lajur, detik) => ({ ...B.koran, lajur, detik });
+// Sembilan subtes gaya IST. jumlah dan menit: [penuh, setengah, singkat]
+const IST = [
+  ['SE', 'Melengkapi kalimat', soalKalimat, '', [20, 10, 5], [6, 3, 1.5], 'tes-verbal/', 'Pilih kata yang melengkapi kalimat.'],
+  ['WA', 'Kata yang tidak sekelompok', soalKelompok, '', [20, 10, 5], [6, 3, 1.5], 'tes-verbal/', 'Empat kata sekelompok, satu tidak. Cari yang tidak.'],
+  ['AN', 'Hubungan kata', null, 'analogi', [20, 10, 5], [7, 3.5, 2], 'tes-verbal/', 'Cari kata yang hubungannya sama dengan pasangan pertama.'],
+  ['GE', 'Persamaan dua kata', soalPersamaan, '', [16, 8, 5], [8, 4, 2], 'tes-verbal/', 'Cari kata yang mencakup kedua kata.'],
+  ['RA', 'Hitungan soal cerita', (r) => soalCerita(r), '', [20, 10, 5], [10, 5, 3], 'soal-cerita/', 'Hitung jawabannya. Kertas buram boleh dipakai.'],
+  ['ZR', 'Deret angka', null, 'deret', [20, 10, 5], [10, 5, 3], 'deret-angka/', 'Cari angka yang melanjutkan deret.'],
+  ['FA', 'Potongan bangun', soalRuang, 'potongan', [20, 10, 5], [7, 3.5, 2], 'tes-spasial/', 'Bayangkan potongan disusun, lalu pilih bangun yang terbentuk.'],
+  ['WU', 'Kubus', soalRuang, 'kubus', [20, 10, 5], [9, 4.5, 2.5], 'tes-spasial/', 'Kubus diputar atau digulingkan. Cari kubus yang sama.'],
+];
+const paketIst = (i) => [...IST.map(([kode, nama, buat, mode, n, m, link, cara]) => ({ jenis: 'pg', kode, nama: `${kode}: ${nama.toLowerCase()}`, tes: mode === 'analogi' ? 'verbal' : mode === 'deret' ? 'deret' : undefined, buat: buat || undefined, mode: mode || 'campuran', jumlah: n[i], menit: m[i], link, cara })),
+  hafal(...[[5, 4, 180, 6], [4, 3, 90, 3.5], [4, 2, 60, 1.5]][i], { kode: 'ME', nama: 'ME: hafalan kata' })];
 
 export const PAKET = {
-  lengkap: [
-    { jenis: 'pg', tes: 'deret', nama: 'Deret angka', jumlah: 10, menit: 5, link: 'deret-angka/', cara: 'Tentukan angka berikutnya dari pola bilangan.' },
-    { jenis: 'pg', tes: 'hitungan', nama: 'Hitungan cepat', jumlah: 10, menit: 4, link: 'hitungan-cepat/', cara: 'Hitung tanpa kalkulator. Kertas buram boleh dipakai.' },
-    { jenis: 'pg', tes: 'verbal', nama: 'Verbal', jumlah: 10, menit: 4, link: 'tes-verbal/', cara: 'Sinonim, antonim, dan analogi kata.' },
-    { jenis: 'pg', tes: 'logika', nama: 'Logika', jumlah: 10, menit: 6, link: 'tes-logika/', cara: 'Anggap semua pernyataan benar, lalu pilih kesimpulan yang pasti benar.' },
-    { jenis: 'teliti', nama: 'Ketelitian', menit: 2, link: 'tes-ketelitian/', cara: 'Ketuk Sama bila dua tulisan persis sama, Beda bila ada yang berbeda.' },
-    { jenis: 'koran', nama: 'Kraepelin', lajur: 10, detik: 15, link: 'tes-kraepelin/', cara: 'Jumlahkan dua angka berdekatan dari bawah ke atas dan ketuk angka terakhir hasilnya. Lajur berganti otomatis.' },
-  ],
-  singkat: [
-    { jenis: 'pg', tes: 'deret', nama: 'Deret angka', jumlah: 5, menit: 3, link: 'deret-angka/', cara: 'Tentukan angka berikutnya dari pola bilangan.' },
-    { jenis: 'pg', tes: 'hitungan', nama: 'Hitungan cepat', jumlah: 5, menit: 2, link: 'hitungan-cepat/', cara: 'Hitung tanpa kalkulator. Kertas buram boleh dipakai.' },
-    { jenis: 'pg', tes: 'verbal', nama: 'Verbal', jumlah: 5, menit: 2, link: 'tes-verbal/', cara: 'Sinonim, antonim, dan analogi kata.' },
-    { jenis: 'pg', tes: 'logika', nama: 'Logika', jumlah: 5, menit: 3, link: 'tes-logika/', cara: 'Anggap semua pernyataan benar, lalu pilih kesimpulan yang pasti benar.' },
-    { jenis: 'teliti', nama: 'Ketelitian', menit: 1, link: 'tes-ketelitian/', cara: 'Ketuk Sama bila dua tulisan persis sama, Beda bila ada yang berbeda.' },
-    { jenis: 'koran', nama: 'Kraepelin', lajur: 6, detik: 15, link: 'tes-kraepelin/', cara: 'Jumlahkan dua angka berdekatan dari bawah ke atas dan ketuk angka terakhir hasilnya. Lajur berganti otomatis.' },
-  ],
+  lengkap: [pg('deret', 10, 5), pg('hitungan', 10, 4), pg('verbal', 10, 4), pg('logika', 10, 6), pg('gambar', 8, 4), pg('ruang', 8, 5), hafal(4, 3, 90, 3), teliti(2), koran(10, 15)],
+  singkat: [pg('deret', 5, 3), pg('hitungan', 5, 2), pg('verbal', 5, 2), pg('logika', 5, 3), teliti(1), koran(6, 15)],
+  'ist-penuh': paketIst(0), 'ist-setengah': paketIst(1), 'ist-singkat': paketIst(2),
+  'iq-lengkap': [pg('gambar', 12, 6), pg('deret', 8, 5), pg('verbal', 8, 3), pg('logika', 6, 4), pg('ruang', 6, 4)],
+  'iq-singkat': [pg('gambar', 6, 3), pg('deret', 4, 2.5), pg('verbal', 4, 1.5), pg('logika', 3, 2), pg('ruang', 3, 2)],
 };
-
-const lamaBagian = (b) => (b.jenis === 'koran' ? (b.lajur * b.detik) / 60 : b.menit);
+const JUDUL = { ist: 'Profil latihan IST', iq: 'Hasil latihan tes IQ' };
+const lamaBagian = (b) => (b.jenis === 'koran' ? (b.lajur * b.detik) / 60 : b.menit + (b.detikHafal || 0) / 60);
 export const lamaPaket = (nama) => Math.round(PAKET[nama].reduce((a, b) => a + lamaBagian(b), 0));
 
 export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai }) {
@@ -44,7 +66,7 @@ export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai }) {
       el('p', { class: 'kecil' }, `Bagian ${i + 1} dari ${bagian.length}`),
       el('h2', { tabindex: '-1' }, b.nama),
       el('p', {}, b.cara),
-      el('p', { class: 'sim-durasi' }, b.jenis === 'pg' ? `${b.jumlah} soal, ${b.menit} menit` : b.jenis === 'teliti' ? `${b.menit} menit` : `${b.lajur} lajur, ${b.detik} detik per lajur`),
+      el('p', { class: 'sim-durasi' }, b.jenis === 'pg' ? `${b.jumlah} soal, ${angka(b.menit)} menit` : b.jenis === 'hafal' ? `Menghafal ${b.jumlah} kata, ${angka(b.detikHafal / 60)} menit, lalu ${b.jumlah} soal, ${angka(b.menit)} menit` : b.jenis === 'teliti' ? `${b.menit} menit` : `${b.lajur} lajur, ${b.detik} detik per lajur`),
       i ? el('p', { class: 'kecil' }, 'Tarik napas sebentar. Waktu bagian ini baru berjalan setelah tombol ditekan.') : null,
       tombol, urut));
     root.querySelector('h2').focus();
@@ -62,7 +84,8 @@ export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai }) {
     // papan Kraepelin memakai satu layar penuh, jadi labelnya cukup di bagian lain
     if (b.jenis === 'koran') root.replaceChildren(wadah);
     else root.replaceChildren(el('p', { class: 'sim-label' }, `Bagian ${i + 1} dari ${bagian.length}: ${b.nama}`), wadah);
-    if (b.jenis === 'pg') aktif = tesPilihan(wadah, { tes: b.tes, jumlah: b.jumlah, menit: b.menit, mode: 'campuran', onSelesai: (h) => lanjut(i, h) });
+    if (b.jenis === 'pg') aktif = tesPilihan(wadah, { tes: b.tes, buat: b.buat, jumlah: b.jumlah, menit: b.menit, mode: b.mode || 'campuran', onSelesai: (h) => lanjut(i, h) });
+    else if (b.jenis === 'hafal') aktif = layarHafal(wadah, { detik: b.detikHafal, nKelompok: b.nKelompok, nKata: b.nKata, lanjut: (siap) => { keAtas(); aktif = tesPilihan(wadah, { siap, menit: b.menit, onSelesai: (h) => lanjut(i, h) }); } });
     else if (b.jenis === 'teliti') aktif = tesTeliti(wadah, { menit: b.menit, onSelesai: (h) => lanjut(i, h) });
     else {
       const p = papanKoran(wadah, { jenis: 'kraepelin', onSelesai: (h) => { p.lepas(); lanjut(i, h); } });
@@ -76,13 +99,14 @@ export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai }) {
 
 // Nilai 0-100 per bagian. Bagian kemampuan (pilihan ganda) membentuk skor akhir;
 // ketelitian dan Kraepelin ditampilkan terpisah karena mengukur kecepatan kerja.
+const ganda = (x) => x.jenis === 'pg' || x.jenis === 'hafal';
 function nilaiBagian(x) {
-  if (x.jenis === 'pg') return Math.round((x.h.benar / x.h.jumlah) * 100);
+  if (ganda(x)) return Math.round((x.h.benar / x.h.jumlah) * 100);
   return null;
 }
 
 export function hasilSimulasi(wadah, { paket, hasil, durasi }, { akar = '' } = {}) {
-  const pg = hasil.filter((x) => x.jenis === 'pg');
+  const macam = paket.split('-')[0], pg = hasil.filter(ganda), pendek = (x) => (x.kode ? x.nama.split(': ')[1] : x.nama.toLowerCase());
   const skor = pg.length ? Math.round(pg.reduce((a, x) => a + nilaiBagian(x), 0) / pg.length) : 0;
   const benar = pg.reduce((a, x) => a + x.h.benar, 0), jumlah = pg.reduce((a, x) => a + x.h.jumlah, 0);
   const teliti = hasil.find((x) => x.jenis === 'teliti');
@@ -92,8 +116,8 @@ export function hasilSimulasi(wadah, { paket, hasil, durasi }, { akar = '' } = {
   const lemah = pg.slice().sort((a, b) => nilaiBagian(a) - nilaiBagian(b))[0];
   const kuat = pg.slice().sort((a, b) => nilaiBagian(b) - nilaiBagian(a))[0];
   const saran = [];
-  if (lemah && nilaiBagian(lemah) < 80) saran.push(el('li', {}, `Nilai terendahmu di bagian ${lemah.nama.toLowerCase()} (${nilaiBagian(lemah)}). `, el('a', { href: akar + lemah.link }, `Latih ${lemah.nama.toLowerCase()}`), ' beberapa kali sampai nilainya stabil di atas 80.'));
-  if (kuat && lemah && kuat !== lemah) saran.push(el('li', {}, `Bagian terkuatmu: ${kuat.nama.toLowerCase()} (${nilaiBagian(kuat)}).`));
+  if (lemah && nilaiBagian(lemah) < 80) saran.push(el('li', {}, `Nilai terendahmu di bagian ${pendek(lemah)} (${nilaiBagian(lemah)}). `, el('a', { href: akar + lemah.link }, `Latih ${pendek(lemah)}`), ' beberapa kali sampai nilainya stabil di atas 80.'));
+  if (kuat && lemah && kuat !== lemah) saran.push(el('li', {}, `Bagian terkuatmu: ${pendek(kuat)} (${nilaiBagian(kuat)}).`));
   if (tl && tl.akurasi < 90) saran.push(el('li', {}, 'Ketelitianmu masih di bawah 90%. Perlambat sedikit dan bandingkan tulisan per kelompok tiga sampai empat karakter.'));
   if (kr && kr.n >= 4 && kr.tren < -10) saran.push(el('li', {}, 'Jumlah jawaban Kraepelin menurun di lajur akhir. Latih ketahanan dengan sesi yang lebih panjang.'));
   const kosong = pg.reduce((a, x) => a + x.h.jawab.filter((j) => j == null).length, 0);
@@ -101,25 +125,27 @@ export function hasilSimulasi(wadah, { paket, hasil, durasi }, { akar = '' } = {
   if (!saran.length) saran.push(el('li', {}, 'Hasilmu merata dan baik. Ulangi simulasi lengkap beberapa hari sekali untuk menjaga ritme.'));
 
   const bahas = el('div', { class: 'sim-bahas' }, ...pg.map((x) => {
-    const d = el('details', {}, el('summary', {}, `Pembahasan ${x.nama.toLowerCase()} (${x.h.benar}/${x.h.jumlah} benar)`));
+    const d = el('details', {}, el('summary', {}, `Pembahasan ${pendek(x)} (${x.h.benar}/${x.h.jumlah} benar)`));
     const isi = el('div');
     hasilPilihan(isi, x.h, { hanyaBahas: true });
     d.append(isi);
     return d;
   }));
   wadah.replaceChildren(...[
-    el('h2', { tabindex: '-1', id: 'judul-hasil' }, 'Hasil simulasi'),
-    el('div', { class: 'sim-skor' }, el('p', { class: 'kecil' }, 'Skor tes kemampuan'), el('p', { class: 'sim-angka' }, String(skor)), el('p', { class: 'kecil' }, `${benar} dari ${jumlah} soal benar di ${pg.length} bagian pilihan ganda. Waktu total ${waktu(durasi)}.`)),
+    el('h2', { tabindex: '-1', id: 'judul-hasil' }, JUDUL[macam] || 'Hasil simulasi'),
+    el('div', { class: 'sim-skor' }, el('p', { class: 'kecil' }, macam === 'iq' ? 'Soal benar, dari 100' : 'Skor tes kemampuan'), el('p', { class: 'sim-angka' }, String(skor)), el('p', { class: 'kecil' }, `${benar} dari ${jumlah} soal benar di ${pg.length} bagian pilihan ganda. Waktu total ${waktu(durasi)}.`)),
     el('div', { class: 'tabel-wadah' }, el('table', { class: 'riwayat sim-tabel' },
       el('thead', {}, el('tr', {}, el('th', {}, 'Bagian'), el('th', {}, 'Hasil'), el('th', {}, 'Nilai'), el('th', {}, ''))),
       el('tbody', {}, ...hasil.map((x) => {
         let h, n;
-        if (x.jenis === 'pg') { h = `${x.h.benar}/${x.h.jumlah} benar`; n = String(nilaiBagian(x)); }
+        if (ganda(x)) { h = `${x.h.benar}/${x.h.jumlah} benar`; n = String(nilaiBagian(x)); }
         else if (x.jenis === 'teliti') { h = `${x.h.benar} benar dari ${tl.t}, ${angka(tl.permenit)} per menit`; n = angka(tl.akurasi) + '%'; }
         else { h = `rata-rata ${angka(kr.rata)} per lajur, ${kr.totSalah} salah`; n = angka(kr.ketelitian) + '%'; }
         return el('tr', {}, el('td', {}, x.nama), el('td', {}, h), el('td', {}, n), el('td', {}, el('a', { href: akar + x.link }, 'Latihan')));
       })))),
-    el('p', { class: 'kecil' }, 'Nilai bagian pilihan ganda adalah persentase jawaban benar. Untuk ketelitian dan Kraepelin, angka di kolom nilai adalah ketepatan jawabanmu.'),
+    macam === 'ist' ? el('div', { class: 'batang-daftar' }, ...pg.map((x) => el('div', { class: 'batang' }, el('span', { class: 'batang-nama' }, x.kode || 'ME'), el('span', { class: 'batang-isi' }, el('i', { style: `width:${Math.max(1.5, nilaiBagian(x))}%` })), el('b', {}, String(nilaiBagian(x)))))) : null,
+    macam === 'iq' ? el('p', { class: 'catatan' }, 'Angka ini persentase jawaban benar, bukan skor IQ. Skor IQ resmi hanya bisa dihitung dari alat tes yang dibakukan, dengan membandingkan hasilmu terhadap ribuan orang seumurmu, dan disampaikan oleh psikolog.') : null,
+    kr || tl ? el('p', { class: 'kecil' }, 'Nilai bagian pilihan ganda adalah persentase jawaban benar. Untuk ketelitian dan Kraepelin, angka di kolom nilai adalah ketepatan jawabanmu.') : el('p', { class: 'kecil' }, 'Nilai setiap bagian adalah persentase jawaban benar.'),
     kr ? el('div', { class: 'grafik-wadah' }) : null,
     el('h3', {}, 'Saran latihan'),
     el('ul', { class: 'catatan-hasil' }, ...saran),

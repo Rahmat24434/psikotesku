@@ -2,7 +2,7 @@
   "name": "Psikotesku: latihan psikotes kerja",
   "short_name": "Psikotesku",
   "lang": "id",
-  "description": "Latihan tes Kraepelin, Pauli, deret angka, dan lainnya.",
+  "description": "Latihan tes Kraepelin, Pauli, tes gambar, IST, deret angka, dan tes kepribadian.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,23 +1,29 @@
 // Tes pilihan ganda berwaktu (deret angka, hitungan cepat, verbal, logika) dan tes ketelitian (sama atau beda).
 import { acak, el, angka, waktu, getar } from './acak.js?v=829d08ebc1';
-import { soalDeret, soalHitung, soalVerbal, soalTeliti } from './soal.js?v=2334bee6b7';
+import { soalDeret, soalHitung, soalVerbal, soalTeliti } from './soal.js?v=ae1700f4d0';
 import { soalLogika } from './logika.js?v=d6cb820ba6';
 import * as riwayat from './riwayat.js?v=bebfe6246e';
 
 const HURUF = ['A', 'B', 'C', 'D', 'E'];
 const PEMBUAT = { deret: soalDeret, hitungan: soalHitung, verbal: soalVerbal, logika: soalLogika };
 
-export function tesPilihan(root, { tes, jumlah, menit, mode, onSelesai }) {
+// buat: pembuat soal (r, mode); siap: daftar soal yang sudah jadi (misalnya soal hafalan)
+export function tesPilihan(root, { tes, jumlah, menit, mode, buat = PEMBUAT[tes], siap = null, onSelesai }) {
   const r = acak();
-  const soal = [];
+  const soal = siap ? siap.slice() : new Array(jumlah);
+  jumlah = soal.length;
   const lihat = new Set();
-  while (soal.length < jumlah) {
-    const s = PEMBUAT[tes](r, mode);
-    const kunci = s.tanya + '|' + s.opsi[s.kunci];
-    if (lihat.has(kunci) && lihat.size < jumlah * 4) continue;
-    lihat.add(kunci);
-    soal.push(s);
+  // Soal dibuat saat dibutuhkan; sisanya dicicil di belakang layar supaya layar pertama langsung muncul.
+  function ambil(k) {
+    for (let coba = 0; !soal[k]; coba++) {
+      const s = buat(r, mode), kunci = s.tanya + '|' + s.opsi[s.kunci] + (s.ulang ? s.opsi.join('') : '');
+      if (lihat.has(kunci) && coba < 60) continue;
+      lihat.add(kunci);
+      soal[k] = s;
+    }
+    return soal[k];
   }
+  const cicil = () => { const k = soal.findIndex((s) => !s); if (k < 0 || selesai) return; ambil(k); setTimeout(cicil, 12); };
   const jawab = new Array(jumlah).fill(null);
   let i = 0, selesai = false;
   const mulai = performance.now(), batas = menit * 60 * 1000;
@@ -30,13 +36,14 @@ export function tesPilihan(root, { tes, jumlah, menit, mode, onSelesai }) {
   root.replaceChildren(el('div', { class: 'tes-pg' }, kepala, bilah, kotak, nav, peta, konfirmasi));
 
   function gambar() {
-    const s = soal[i];
+    const s = ambil(i);
     kotak.replaceChildren(
       el('p', { class: 'nomor' }, `Soal ${i + 1} dari ${jumlah}`),
-      el('p', { class: 'tanya' + (s.angkaBesar ? ' tanya-angka' : ''), id: 'tanya' }),
-      el('div', { class: 'opsi', role: 'radiogroup', 'aria-labelledby': 'tanya' }, ...s.opsi.map((o, k) => {
-        const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(jawab[i] === k), class: 'opsi-tombol' }, el('span', { class: 'huruf' }, HURUF[k]), el('span', {}, o));
-        b.addEventListener('click', () => { jawab[i] = k; getar(15); gambar(); if (i < jumlah - 1) setTimeout(() => { if (!selesai) { i++; gambar(); } }, 160); });
+      el('div', { class: 'tanya' + (s.angkaBesar ? ' tanya-angka' : ''), id: 'tanya' }),
+      el('div', { class: 'opsi' + (s.gambar ? ' opsi-gambar' : ''), role: 'radiogroup', 'aria-labelledby': 'tanya' }, ...s.opsi.map((o, k) => {
+        const isi = el('span', {}); if (s.gambar) isi.innerHTML = o; else isi.textContent = o;
+        const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(jawab[i] === k), class: 'opsi-tombol' }, el('span', { class: 'huruf' }, HURUF[k]), isi);
+        b.addEventListener('click', () => { const asal = i; jawab[i] = k; getar(15); gambar(); if (i < jumlah - 1) setTimeout(() => { if (!selesai && i === asal) { i++; gambar(); } }, 160); });
         return b;
       })));
     kotak.querySelector('.tanya').innerHTML = s.tanya;
@@ -44,7 +51,7 @@ export function tesPilihan(root, { tes, jumlah, menit, mode, onSelesai }) {
       el('button', { type: 'button', class: 'tombol', disabled: i === 0, onclick: () => { i--; gambar(); } }, 'Sebelumnya'),
       i < jumlah - 1 ? el('button', { type: 'button', class: 'tombol', onclick: () => { i++; gambar(); } }, 'Berikutnya')
         : el('button', { type: 'button', class: 'tombol tombol-utama', onclick: tanyaSelesai }, 'Selesai'));
-    peta.replaceChildren(...soal.map((_, k) => el('button', { type: 'button', class: (jawab[k] != null ? 'terjawab' : '') + (k === i ? ' kini' : ''), 'aria-label': `Soal ${k + 1}${jawab[k] != null ? ', sudah dijawab' : ''}`, onclick: () => { i = k; gambar(); } }, String(k + 1))));
+    peta.replaceChildren(...jawab.map((_, k) => el('button', { type: 'button', class: (jawab[k] != null ? 'terjawab' : '') + (k === i ? ' kini' : ''), 'aria-label': `Soal ${k + 1}${jawab[k] != null ? ', sudah dijawab' : ''}`, onclick: () => { i = k; gambar(); } }, String(k + 1))));
   }
   function tanyaSelesai() {
     const kosong = jawab.filter((x) => x == null).length;
@@ -70,18 +77,20 @@ export function tesPilihan(root, { tes, jumlah, menit, mode, onSelesai }) {
     selesai = true;
     cancelAnimationFrame(raf);
     document.removeEventListener('keydown', kunciTombol);
+    for (let k = 0; k < jumlah; k++) ambil(k);
     const benar = soal.reduce((a, s, k) => a + (jawab[k] === s.kunci ? 1 : 0), 0);
     onSelesai({ soal, jawab, benar, jumlah, habis, durasi: Math.min(batas, performance.now() - mulai) / 1000 });
   }
   const kunciTombol = (e) => {
     if (selesai || !root.isConnected) return;
     const k = 'abcde'.indexOf(e.key.toLowerCase());
-    if (k >= 0 && k < soal[i].opsi.length && !e.ctrlKey && !e.metaKey) { e.preventDefault(); kotak.querySelectorAll('.opsi-tombol')[k].click(); }
+    if (k >= 0 && k < ambil(i).opsi.length && !e.ctrlKey && !e.metaKey) { e.preventDefault(); kotak.querySelectorAll('.opsi-tombol')[k].click(); }
     else if (e.key === 'ArrowRight' && i < jumlah - 1) { i++; gambar(); }
     else if (e.key === 'ArrowLeft' && i > 0) { i--; gambar(); }
   };
   document.addEventListener('keydown', kunciTombol);
   gambar();
+  setTimeout(cicil, 60);
   raf = requestAnimationFrame(detak);
   return { akhiri: () => akhiri() };
 }
@@ -98,7 +107,7 @@ export function hasilPilihan(wadah, { soal, jawab, benar, jumlah, habis, durasi 
     el('ol', { class: 'bahas' }, ...soal.map((s, k) => {
       const ok = jawab[k] === s.kunci;
       const li = el('li', { class: ok ? 'ok' : 'tidak' });
-      li.innerHTML = `<p class="bahas-tanya">${s.tanya}</p><p>${jawab[k] == null ? 'Tidak dijawab.' : `Jawabanmu: ${HURUF[jawab[k]]}. ${s.opsi[jawab[k]]}`}${ok ? '' : ` <span class="kunci">Kunci: ${HURUF[s.kunci]}. ${s.opsi[s.kunci]}</span>`}</p><p class="kecil">${s.jelas}</p>`;
+      li.innerHTML = `<div class="bahas-tanya">${s.tanya}</div><p>${jawab[k] == null ? 'Tidak dijawab.' : `Jawabanmu: ${HURUF[jawab[k]]}. ${s.opsi[jawab[k]]}`}${ok ? '' : ` <span class="kunci">Kunci: ${HURUF[s.kunci]}. ${s.opsi[s.kunci]}</span>`}</p><p class="kecil">${s.jelas}</p>`;
       return li;
     }))].filter(Boolean));
   if (!hanyaBahas) wadah.querySelector('#judul-hasil').focus();
