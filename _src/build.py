@@ -63,20 +63,32 @@ VERSI = sidik(json.dumps(V, sort_keys=True))
 LOGO = ('<svg viewBox="0 0 30 34" aria-hidden="true"><rect x="3" y="2" width="24" height="30" rx="3" fill="#fff" stroke="#22252A" stroke-width="2"/>'
         '<rect x="8" y="12.5" width="14" height="9" rx="1.5" fill="#D4F25C"/><g font-family="Arial, sans-serif" font-weight="700" font-size="7.2" fill="#22252A" text-anchor="middle">'
         '<text x="15" y="10">4</text><text x="15" y="19.4">7</text><text x="15" y="28.6">9</text></g></svg>')
-NAV = [("", "Beranda"), ("simulasi-psikotes/", "Simulasi"), ("tes-kraepelin/", "Kraepelin"), ("tes-pauli/", "Pauli"), ("tes-gambar/", "Tes gambar"), ("tes-ist/", "IST"), ("tes-kepribadian/", "Kepribadian"), ("tips-psikotes/", "Tips")]
+NAV = [("", "Beranda"), ("simulasi-psikotes/", "Simulasi"), ("tes-kraepelin/", "Kraepelin"), ("tes-pauli/", "Pauli"), ("tes-kecermatan/", "Kecermatan"), ("tes-gambar/", "Tes gambar"), ("tes-ist/", "IST"), ("tes-kepribadian/", "Kepribadian"), ("tips-psikotes/", "Tips")]
 from halaman_tes import KEPRIBADIAN, buat as buat_halaman_tes  # noqa: E402
+from halaman_tes2 import KEPRIBADIAN2, buat2 as buat_halaman_tes2  # noqa: E402
+KEPRIBADIAN += KEPRIBADIAN2
 KELOMPOK = [
     ("Simulasi lengkap", [
         ("simulasi-psikotes/", "Simulasi psikotes kerja", "Sembilan bagian dari deret angka sampai Kraepelin dalam satu sesi dengan skor akhir.", "Sekitar 12 atau 40 menit"),
         ("tes-ist/", "Latihan tes IST", "Sembilan subtes SE sampai ME dengan waktu masing-masing dan profil hasil.", "20, 36, atau 72 menit"),
-        ("tes-iq/", "Latihan tes IQ", "Soal gambar, angka, kata, logika, dan ruang dengan pembahasan.", "11 atau 22 menit")]),
+        ("tes-iq/", "Latihan tes IQ", "Soal gambar, angka, kata, logika, dan ruang dengan pembahasan.", "11 atau 22 menit"),
+        ("tes-tpa/", "Latihan TPA", "Verbal, kuantitatif, dan penalaran untuk S2, beasiswa, dan seleksi kerja.", "17, 30, atau 60 menit"),
+        ("tes-cfit/", "Latihan tes CFIT", "Empat subtes gambar dengan waktu asli atau waktu longgar.", "6 sampai 25 menit")]),
+    ("Seleksi khusus", [
+        ("tes-kecermatan/", "Tes kecermatan", "Angka, huruf, atau simbol hilang per kolom seperti seleksi Polri dan TNI.", "3 sampai 10 menit"),
+        ("psikotes-polri/", "Psikotes Polri dan TNI", "Kecermatan dan kecerdasan dalam satu simulasi, dengan jadwal latihan.", "17 atau 38 menit"),
+        ("tes-akhlak-bumn/", "Tes AKHLAK BUMN", "Soal situasi enam nilai AKHLAK, learning agility, dan simulasi TKD.", "15 atau 41 menit"),
+        ("psikotes-sim/", "Psikotes SIM", "Sikap berkendara, kecermatan, dan ketelitian sebelum tes psikologi SIM.", "9 atau 21 menit"),
+        ("tes-mekanik/", "Tes mekanik", "Gir, katrol, tuas, dan hidrolik untuk pelamar teknisi dan operator.", "6 sampai 18 menit"),
+        ("tes-input-data/", "Tes input data", "Salin data dengan cepat dan tepat untuk pelamar admin dan kasir.", "2 sampai 10 menit")]),
     ("Angka dan hitungan", [
         ("tes-kraepelin/", "Tes Kraepelin", "Jumlahkan angka berdekatan dari bawah ke atas, pindah lajur sesuai aba-aba.", "2,5 sampai 20 menit"),
         ("tes-pauli/", "Tes Pauli", "Mirip Kraepelin, dari atas ke bawah, dengan garis setiap beberapa menit.", "5 sampai 60 menit"),
         ("deret-angka/", "Deret angka", "Tebak angka berikutnya dari pola bilangan, lengkap dengan pembahasan.", "5 sampai 15 menit"),
         ("hitungan-cepat/", "Hitungan cepat", "Penjumlahan, perkalian, persen, dan pecahan tanpa kalkulator.", "5 atau 10 menit"),
         ("soal-cerita/", "Soal cerita dan tabel", "Kecepatan, diskon, perbandingan, serta membaca tabel dan grafik.", "8 atau 16 menit"),
-        ("lembar-kraepelin/", "Lembar Kraepelin PDF", "Cetak lembar angka acak dan kunci jawabannya di kertas A4.", "Siap cetak")]),
+        ("lembar-kraepelin/", "Lembar Kraepelin PDF", "Cetak lembar angka acak dan kunci jawabannya di kertas A4.", "Siap cetak"),
+        ("lembar-kecermatan/", "Lembar kecermatan PDF", "Cetak soal angka, huruf, atau simbol hilang beserta kuncinya.", "Siap cetak")]),
     ("Gambar dan ruang", [
         ("tes-gambar/", "Tes gambar", "Deret gambar, matriks, gambar yang berbeda, dan letak titik gaya CFIT.", "3 sampai 12 menit"),
         ("tes-spasial/", "Tes spasial", "Jaring-jaring kubus, putaran dan cermin, menghitung kubus, dan potongan bangun.", "6 atau 12 menit")]),
@@ -87,6 +99,8 @@ KELOMPOK = [
         ("tes-hafalan/", "Tes hafalan", "Hafalkan kata per kelompok atau uji rentang angka yang bisa kamu ingat.", "2 sampai 9 menit"),
         ("tes-ketelitian/", "Tes ketelitian", "Bandingkan dua tulisan: sama atau beda, secepat dan setepat mungkin.", "1 sampai 5 menit"),
         ("tes-konsentrasi/", "Tes konsentrasi", "Tabel Schulte, warna kata, dan titik empat.", "1 sampai 5 menit"),
+        ("tes-army-alpha/", "Tes Army Alpha", "Dengarkan perintah sekali, lalu tandai jawabannya dalam beberapa detik.", "Sekitar 5 menit"),
+        ("tes-kode-simbol/", "Tes kode simbol", "Pasangkan simbol dengan angka 1 sampai 9 secepat mungkin.", "1 sampai 2 menit"),
         ("tes-reaksi/", "Kecepatan reaksi", "Ukur reaksimu terhadap warna atau bunyi dalam milidetik.", "1 menit")]),
     ("Menggambar", [
         ("tes-wartegg/", "Tes Wartegg", "Lanjutkan tanda di 8 kotak menjadi gambar, lalu unduh lembarnya.", "Bebas atau 25 menit"),
@@ -95,7 +109,7 @@ KELOMPOK = [
     ("Pemeriksaan lain", [("tes-buta-warna/", "Tes buta warna", "Dua belas pelat titik warna acak untuk penyaringan awal.", "2 menit")]),
 ]
 TES = [t for _, ts in KELOMPOK for t in ts]
-POPULER = ["tes-kraepelin/", "simulasi-psikotes/", "tes-gambar/", "tes-ist/", "deret-angka/", "tes-disc/"]
+POPULER = ["tes-kraepelin/", "tes-kecermatan/", "simulasi-psikotes/", "tes-disc/", "tes-gambar/", "tes-ist/"]
 
 
 def saudara_html():
@@ -153,8 +167,8 @@ def h_beranda(akar):
 <section class="pembuka" aria-labelledby="judul">
   <div>
     <h1 id="judul">Latihan psikotes kerja, langsung di HP</h1>
-    <p class="lede">{len(TES)} latihan: tes Kraepelin dan Pauli dengan grafik hasil kerja, tes gambar, IST, deret angka, logika, verbal, hafalan, Wartegg, sampai tes kepribadian DISC dan 16 tipe. Gratis, tanpa daftar.</p>
-    <div class="deret"><a class="tombol tombol-utama" href="{akar}tes-kraepelin/">Mulai tes Kraepelin</a><a class="tombol" href="{akar}simulasi-psikotes/">Coba simulasi lengkap</a></div>
+    <p class="lede">{len(TES)} latihan: tes kecermatan Polri dan TNI, Kraepelin dan Pauli dengan grafik hasil kerja, tes gambar, CFIT, IST, TPA, deret angka, logika, Wartegg, sampai tes kepribadian DISC dan 16 tipe. Gratis, tanpa daftar.</p>
+    <div class="deret"><a class="tombol tombol-utama" href="{akar}tes-kraepelin/">Mulai tes Kraepelin</a><a class="tombol" href="{akar}tes-kecermatan/">Tes kecermatan</a><a class="tombol" href="{akar}simulasi-psikotes/">Simulasi lengkap</a></div>
   </div>
   <div class="demo-kotak">
     <h2>Coba sekarang: 20 detik</h2>
@@ -169,7 +183,7 @@ def h_beranda(akar):
 <p>Baca juga <a href="{akar}tips-psikotes/">tips menghadapi psikotes kerja</a>. Bila sedang menyiapkan seleksi CPNS, latihan soal SKD tersedia di <a href="https://urusanku.id/siapcpns/" target="_blank" rel="noopener">SiapCPNS</a>.</p>
 {CATATAN}</section>"""
     return {"slug": "", "judul": "Psikotesku: Latihan Psikotes Kerja Online Gratis, Kraepelin sampai IST",
-            "desk": f"{len(TES)} latihan psikotes gratis: Kraepelin, Pauli, tes gambar, IST, deret angka, logika, Wartegg, DISC, dan simulasi lengkap dengan skor dan pembahasan.",
+            "desk": f"{len(TES)} latihan psikotes gratis: kecermatan, Kraepelin, Pauli, tes gambar, CFIT, IST, TPA, logika, Wartegg, DISC, dan simulasi lengkap dengan skor dan pembahasan.",
             "jenis": "situs", "alat": alat, "isi": isi}
 
 
@@ -477,7 +491,7 @@ HALAMAN = [h_beranda, h_kraepelin, h_pauli,
                 CARA_PG, [("paket", "10x6", "10 soal", "6 menit"), ("paket", "20x12", "20 soal", "12 menit")], isi_logika,
                 mode=[("campuran", "Campuran"), ("silogisme", "Silogisme (semua, sebagian, tidak ada)"), ("implikasi", "Jika-maka, atau, dan ingkaran"), ("urutan", "Urutan dan posisi")]),
            h_wartegg, h_simulasi, h_ketelitian,
-           *buat_halaman_tes(globals()), h_tips, h_tentang, h_privasi]
+           *buat_halaman_tes(globals()), *buat_halaman_tes2(globals()), h_tips, h_tentang, h_privasi]
 
 
 def kaki(akar):
