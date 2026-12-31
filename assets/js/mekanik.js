@@ -1,7 +1,7 @@
 // Soal penalaran mekanik: gir, sabuk, katrol, tuas, hidrolik, dan konsep benda sehari-hari. Gambarnya dibuat dari angka soal.
 const f = (n) => Math.round(n * 10) / 10;
 const kocokOpsi = (r, benar, lain) => { const o = r.kocok([benar, ...lain]); return { opsi: o, kunci: o.indexOf(benar) }; };
-const soal = (tanya, o, bahas, jenis) => ({ tanya, ...o, bahas, jenis });
+const soal = (tanya, o, jelas, jenis) => ({ tanya, ...o, jelas, jenis });
 const kanvas = (w, h, isi) => `<svg class="mek" viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${isi}</svg>`;
 const teks = (x, y, t, u = 13, a = 'middle') => `<text x="${f(x)}" y="${f(y)}" font-size="${u}" text-anchor="${a}">${t}</text>`;
 const panah = (cx, cy, R, cw) => { // busur berpanah penunjuk arah putar
@@ -107,5 +107,6 @@ const KONSEP = [
 export const JENIS_MEKANIK = { gir: ['gir', 'gir', 'girlaju', 'girtutup', 'roda'], sabuk: ['sabuk'], tuas: ['tuas', 'jungkit', 'pikul', 'katrol'], fluida: ['hidrolik', 'air'], konsep: ['konsep'] };
 export function soalMekanik(r, mode = 'campuran') {
   const k = mode === 'campuran' ? r.pilih(['gir', 'girlaju', 'sabuk', 'tuas', 'jungkit', 'katrol', 'pikul', 'hidrolik', 'air', 'roda', 'konsep', 'konsep', 'konsep', 'gir', 'girtutup']) : r.pilih(JENIS_MEKANIK[mode]);
-  return P[k](r);
+  const s = P[k](r);
+  return { ...s, jenis: { gir: 'Gir dan roda', sabuk: 'Sabuk', tuas: 'Tuas dan pikulan', katrol: 'Katrol', fluida: 'Hidrolik dan air', konsep: 'Konsep sehari-hari' }[s.jenis] || s.jenis };
 }

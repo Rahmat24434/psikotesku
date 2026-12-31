@@ -1,10 +1,11 @@
-// Riwayat latihan disimpan di perangkat (localStorage), paling banyak 20 per tes.
+// Riwayat latihan disimpan di perangkat (localStorage), paling banyak 30 per tes.
 const K = (tes) => 'psikotesku:riwayat:' + tes;
 export function muat(tes) { try { return JSON.parse(localStorage.getItem(K(tes)) || '[]') || []; } catch (e) { return []; } }
 export function tambah(tes, data) {
-  const r = muat(tes);
-  r.unshift({ waktu: new Date().toISOString(), ...data });
-  try { localStorage.setItem(K(tes), JSON.stringify(r.slice(0, 20))); } catch (e) { /* abaikan */ }
+  const r = muat(tes), x = { waktu: new Date().toISOString(), ...data };
+  r.unshift(x);
+  try { localStorage.setItem(K(tes), JSON.stringify(r.slice(0, 30))); } catch (e) { /* abaikan */ }
+  try { window.dispatchEvent(new CustomEvent('psikotesku:hasil', { detail: { tes, data: x } })); } catch (e) { /* abaikan */ }
   return r;
 }
 export function hapus(tes) { try { localStorage.removeItem(K(tes)); } catch (e) { /* abaikan */ } }

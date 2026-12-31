@@ -1,6 +1,6 @@
 // Tes konsentrasi: tabel Schulte, tes warna kata (Stroop), tes titik empat (Bourdon), dan kecepatan reaksi.
 import { acak, el, angka, waktu, getar, bunyi } from './acak.js?v=829d08ebc1';
-import { grafikGaris } from './grafik.js?v=6600371ecf';
+import { grafikGaris } from './grafik.js?v=e5334f6472';
 const detik1 = (ms) => angka(ms / 1000, 1) + ' detik';
 const rata = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const ubin = (...b) => el('dl', { class: 'ubin-hasil' }, ...b.map(([t, d, p]) => el('div', {}, el('dt', {}, t), el('dd', {}, d), el('p', {}, p))));

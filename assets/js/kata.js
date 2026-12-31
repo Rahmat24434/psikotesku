@@ -45,7 +45,7 @@ const KALIMAT = [
 ];
 export function soalKalimat(r) {
   const [t, o, j] = r.pilih(KALIMAT), opsi = r.kocok(o);
-  return { tanya: t, opsi, kunci: opsi.indexOf(o[0]), jelas: `Jawabannya ${o[0]}. ${j}` };
+  return { tanya: t, opsi, kunci: opsi.indexOf(o[0]), jelas: `Jawabannya ${o[0]}. ${j}`, jenis: 'Melengkapi kalimat' };
 }
 
 // ---------------------------------------------------------------- kata yang tidak sekelompok
@@ -68,7 +68,7 @@ const DEKAT = [['buah', 'sayur'], ['mamalia', 'burung'], ['mamalia', 'ikan'], ['
 export function soalKelompok(r) {
   let [a, b] = r.pilih(DEKAT); if (r() < 0.5) [a, b] = [b, a];
   const [na, wa] = K[a], [nb, wb] = K[b], beda = r.pilih(wb.split(' ')), opsi = r.kocok([beda, ...r.kocok(wa.split(' ')).slice(0, 4)]);
-  return { tanya: 'Kata mana yang tidak sekelompok dengan empat kata lainnya?', opsi, kunci: opsi.indexOf(beda), jelas: `Empat kata termasuk ${na}, sedangkan ${beda} termasuk ${nb}.`, pembeda: a + beda };
+  return { tanya: 'Kata mana yang tidak sekelompok dengan empat kata lainnya?', opsi, kunci: opsi.indexOf(beda), jelas: `Empat kata termasuk ${na}, sedangkan ${beda} termasuk ${nb}.`, pembeda: a + beda, jenis: 'Kata yang tidak sekelompok' };
 }
 
 // ---------------------------------------------------------------- persamaan dua kata
@@ -85,6 +85,6 @@ export function soalPersamaan(r) {
   const x = r.pilih(SAMA), g = new Set([x[3]]), lain = [];
   for (const y of r.kocok(SAMA)) { if (lain.length === 4) break; if (g.has(y[3])) continue; g.add(y[3]); lain.push(y[2]); }
   const opsi = r.kocok([x[2], ...lain]);
-  return { tanya: `Apa persamaan <b>${x[0].toUpperCase()}</b> dan <b>${x[1].toUpperCase()}</b>?`, opsi, kunci: opsi.indexOf(x[2]), jelas: `${x[0][0].toUpperCase() + x[0].slice(1)} dan ${x[1]} sama-sama ${x[2]}.` };
+  return { tanya: `Apa persamaan <b>${x[0].toUpperCase()}</b> dan <b>${x[1].toUpperCase()}</b>?`, opsi, kunci: opsi.indexOf(x[2]), jelas: `${x[0][0].toUpperCase() + x[0].slice(1)} dan ${x[1]} sama-sama ${x[2]}.`, jenis: 'Persamaan dua kata' };
 }
 export const JUMLAH_BANK = { kalimat: KALIMAT.length, persamaan: SAMA.length, kelompok: DEKAT.length * 2 };

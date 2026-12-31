@@ -284,6 +284,6 @@ export function soalGambar(r, mode = 'campuran') {
   const m = mode === 'campuran' ? r.pilih(['deret', 'deret', 'beda', 'beda', 'matriks', 'matriks', 'topologi']) : mode;
   for (;;) {
     const s = m === 'deret' ? soalDeretGambar(r) : m === 'beda' ? soalBeda(r) : m === 'matriks' ? soalMatriks(r) : soalTopologi(r);
-    if (s) return s;
+    if (s) return Object.assign(s, { jenis: { deret: 'Deret gambar', beda: 'Gambar yang berbeda', matriks: 'Matriks', topologi: 'Letak titik' }[m] });
   }
 }

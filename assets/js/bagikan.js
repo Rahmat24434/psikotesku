@@ -4,8 +4,8 @@
 import { el } from './acak.js?v=829d08ebc1';
 
 const SISI = 1080, TEPI = 84;
-const W = { tinta: '#22252A', pudar: '#555B66', garis: '#D8DBE0', abu: '#F2F3F5', stabilo: '#D4F25C' };
-const HURUF = "'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const W = { tinta: '#22252A', pudar: '#555B66', garis: '#D8DBE0', abu: '#F2F3F5', stabilo: '#D4F25C', pulpen: '#1D4FD8', merah: '#C8302A' };
+const HURUF = "'Atkinson Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const LOGO = new URL('../img/favicon.svg', import.meta.url).href;
 
 function tanggal() {
@@ -61,7 +61,7 @@ async function gambarKartu(d) {
 
   // angka utama dengan stabilo
   x.fillStyle = W.tinta;
-  const u = pas(x, d.utama, lebar, 250, 700, 120);
+  const grafik = d.jml && d.jml.length >= 4, u = pas(x, d.utama, grafik ? 420 : lebar, grafik ? 210 : 250, 700, 100);
   const lu = x.measureText(d.utama).width;
   x.fillStyle = W.stabilo;
   x.fillRect(TEPI - 14, 652 - u * 0.52, lu + 28, u * 0.5);
@@ -71,6 +71,17 @@ async function gambarKartu(d) {
   x.fillStyle = W.tinta;
   pas(x, d.labelUtama, lebar, 44, 400);
   x.fillText(d.labelUtama, TEPI, 724);
+
+  // garis kerja Kraepelin atau Pauli: satu batang per lajur, ujungnya disambung pulpen merah
+  if (d.jml && d.jml.length >= 4) {
+    const x0 = 560, x1 = SISI - TEPI, dasar = 664, tinggi = 250, m = Math.max(...d.jml) * 1.05, n = d.jml.length, s = (x1 - x0) / n, y = (v) => dasar - (v / m) * tinggi;
+    x.fillStyle = W.pulpen; x.globalAlpha = 0.24;
+    d.jml.forEach((v, i) => x.fillRect(x0 + s * i + s * 0.12, y(v), s * 0.76, dasar - y(v)));
+    x.globalAlpha = 1; x.strokeStyle = W.merah; x.lineWidth = 6; x.lineJoin = x.lineCap = 'round'; x.beginPath();
+    d.jml.forEach((v, i) => { const px = x0 + s * (i + 0.5); if (i) x.lineTo(px, y(v) - 5); else x.moveTo(px, y(v) - 5); });
+    x.stroke();
+    x.fillStyle = W.garis; x.fillRect(x0, dasar, x1 - x0, 3);
+  }
 
   // rincian
   const r = d.rincian || [];

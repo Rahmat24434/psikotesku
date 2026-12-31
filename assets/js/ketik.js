@@ -29,6 +29,7 @@ export function tesInput(root, { jenis = 'pelanggan', menit = 3, onSelesai }) {
   baru(); raf = requestAnimationFrame(detak);
   return { akhiri: () => tuntas(true) };
 }
+export function ringkasInput(h) { const F = h.data.flat(), b = F.filter((x) => x.ok), huruf = b.reduce((a, x) => a + x.v.length, 0); return { tepat: F.length ? (b.length / F.length) * 100 : 0, kpm: Math.round(h.menit > 0 ? huruf / h.menit : 0), baris: h.data.length }; }
 export function hasilInput(w, h) {
   const F = h.data.flat(), benar = F.filter((x) => x.ok), salah = F.filter((x) => !x.ok), huruf = benar.reduce((a, x) => a + x.v.length, 0), tepat = F.length ? (benar.length / F.length) * 100 : 0, kpm = h.menit > 0 ? huruf / h.menit : 0;
   w.replaceChildren(...[el('h2', { tabindex: '-1', id: 'judul-hasil' }, h.dini ? 'Hasil (dihentikan lebih awal)' : 'Hasil tes input data'),

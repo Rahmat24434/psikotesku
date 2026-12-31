@@ -1,5 +1,5 @@
 // Soal ruang (spasial): putaran dan cermin, jaring-jaring kubus, mencocokkan kubus, menghitung kubus, dan potongan bangun.
-import { svg } from './figur.js?v=2c47116351';
+import { svg } from './figur.js?v=d77a97dedf';
 const T = '#22252A';
 const B = (x) => Math.round(x * 100) / 100;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -230,5 +230,5 @@ function soalPotongan(r) {
 const RAGAM = { putar: [soalPutar], jaring: [soalJaringSah, soalBerhadapan, soalLipat], kubus: [soalKubus], hitung: [soalHitungKubus], potongan: [soalPotongan] };
 export function soalRuang(r, mode = 'campuran') {
   const m = mode === 'campuran' ? r.pilih(['putar', 'jaring', 'jaring', 'kubus', 'hitung', 'potongan']) : mode;
-  return r.pilih(RAGAM[m])(r);
+  return Object.assign(r.pilih(RAGAM[m])(r), { jenis: { putar: 'Putaran dan cermin', jaring: 'Jaring-jaring kubus', kubus: 'Kubus', hitung: 'Menghitung kubus', potongan: 'Potongan bangun' }[m] });
 }

@@ -171,5 +171,5 @@ function urutan(r) {
 export const JENIS_LOGIKA = { silogisme, implikasi, urutan };
 export function soalLogika(r, mode = 'campuran') {
   const m = JENIS_LOGIKA[mode] ? mode : r.pilih(['silogisme', 'silogisme', 'implikasi', 'implikasi', 'urutan']);
-  return JENIS_LOGIKA[m](r);
+  return Object.assign(JENIS_LOGIKA[m](r), { jenis: { silogisme: 'Silogisme', implikasi: 'Jika-maka dan ingkaran', urutan: 'Urutan dan posisi' }[m] });
 }

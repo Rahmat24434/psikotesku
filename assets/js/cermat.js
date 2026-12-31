@@ -1,6 +1,6 @@
 // Tes kecermatan (angka, huruf, atau simbol hilang per kolom) dan tes kode simbol. Lembar cetaknya juga dibuat di sini.
 import { acak, el, angka, waktu, bunyi, getar, $ } from './acak.js?v=829d08ebc1';
-import { grafikGaris } from './grafik.js?v=6600371ecf';
+import { grafikGaris } from './grafik.js?v=e5334f6472';
 
 // Simbol digambar sendiri supaya tampil sama di semua perangkat.
 const isi = 'fill="currentColor"', garis = 'fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"';

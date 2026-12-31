@@ -1,5 +1,6 @@
 // Soal situasi: nilai AKHLAK BUMN, kelincahan belajar (learning agility), dan sikap berkendara.
 // Ditulis sendiri untuk latihan, bukan dari alat tes resmi. Baris: situasi | pilihan terbaik | tiga pilihan lain | alasan.
+import { PABRIK, PERBANKAN, TOKO, KANTOR } from './situasi-kerja.js?v=56c909ffbe';
 const AKHLAK = {
   Amanah: [
     'Kamu menemukan kelebihan bayar Rp2 juta dari perusahaan ke rekeningmu.|Melaporkannya ke bagian keuangan dan mengembalikannya|Menunggu sampai bagian keuangan menyadari dan menagihnya|Menganggapnya sebagai bonus|Bertanya kepada rekan apakah mereka juga menerimanya|Amanah berarti memegang kepercayaan. Hak perusahaan dikembalikan tanpa menunggu diminta.',
@@ -104,13 +105,13 @@ const BERKENDARA = {
     'Malam hari kamu berpapasan dengan kendaraan lain di jalan gelap.|Mengubah lampu jauh menjadi lampu dekat|Tetap memakai lampu jauh supaya jelas|Mematikan lampu sebentar|Menyalakan lampu hazard|Lampu jauh menyilaukan pengemudi lain dan bisa menyebabkan kecelakaan.',
   ],
 };
-export const BANK_SITUASI = { akhlak: AKHLAK, agility: AGILITY, berkendara: BERKENDARA };
+export const BANK_SITUASI = { akhlak: AKHLAK, agility: AGILITY, berkendara: BERKENDARA, pabrik: PABRIK, perbankan: PERBANKAN, toko: TOKO, kantor: KANTOR };
 export const jumlahSituasi = (k) => Object.values(BANK_SITUASI[k]).reduce((a, x) => a + x.length, 0);
 const aman = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // Soal dibagi rata antar aspek supaya setiap nilai muncul.
 export function susunSituasi(r, bank, n) {
   const B = bank === 'bumn' ? { ...AKHLAK, ...AGILITY } : BANK_SITUASI[bank], tumpuk = Object.entries(B).map(([k, v]) => [k, r.kocok(v)]), out = [];
-  while (out.length < n && tumpuk.some(([, v]) => v.length)) for (const [k, v] of r.kocok(tumpuk)) if (v.length && out.length < n) { const [t, b, a, c, d, p] = v.pop().split('|'), o = r.kocok([b, a, c, d]); out.push({ tanya: `<span class="fig-teks">${aman(t)}</span>Apa yang sebaiknya kamu lakukan?`, opsi: o, kunci: o.indexOf(b), bahas: `<b>${k}.</b> ${aman(p)}`, aspek: k }); }
+  while (out.length < n && tumpuk.some(([, v]) => v.length)) for (const [k, v] of r.kocok(tumpuk)) if (v.length && out.length < n) { const [t, b, a, c, d, p] = v.pop().split('|'), o = r.kocok([b, a, c, d]); out.push({ tanya: `<span class="fig-teks">${aman(t)}</span>Apa yang sebaiknya kamu lakukan?`, opsi: o, kunci: o.indexOf(b), jelas: `<b>${k}.</b> ${aman(p)}`, aspek: k, jenis: k }); }
   return r.kocok(out);
 }
 // Rekap jawaban per aspek, dipakai di halaman hasil.

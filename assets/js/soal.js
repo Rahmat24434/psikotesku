@@ -32,14 +32,16 @@ const POLA_DERET = [
   (r) => { const a = r.int(2, 12), p = r.int(2, 6); const t = [a]; for (let i = 0; i < 6; i++) t.push(i % 2 === 0 ? t[i] + p : t[i] * 2);
     return { t, jelas: `Polanya bergantian: tambah ${p}, lalu kali 2.` }; },
 ];
-export function soalDeret(r) {
+const NAMA_DERET = ['Selisih tetap', 'Kali tetap', 'Selisih bertingkat', 'Dua deret bergantian', 'Bilangan kuadrat', 'Jumlah dua suku', 'Kali lalu tambah', 'Tambah dan kali bergantian'];
+export function soalDeret(r, mode) {
+  const tetap = NAMA_DERET.indexOf(mode);
   for (;;) {
-    const { t, jelas } = r.pilih(POLA_DERET)(r);
+    const pola = tetap >= 0 ? tetap : r.int(0, POLA_DERET.length - 1), { t, jelas } = POLA_DERET[pola](r);
     const tampil = t.slice(0, -1), benar = t[t.length - 1];
     if (benar < 0 || benar > 9999 || tampil.some((x) => x < 0)) continue;
     const d = t[t.length - 1] - t[t.length - 2];
     const { opsi, kunci } = susunOpsi(r, benar, [benar + 1, benar - 1, benar + 2, benar - 2, t[t.length - 2] + (t[t.length - 2] - t[t.length - 3]), benar + d, benar - d, benar + 10, benar - 10]);
-    return { tanya: tampil.map(fmt).join(', ') + ', ...', angkaBesar: true, opsi, kunci, jelas: jelas + ' Jawabannya ' + fmt(benar) + '.' };
+    return { tanya: tampil.map(fmt).join(', ') + ', ...', angkaBesar: true, opsi, kunci, jelas: jelas + ' Jawabannya ' + fmt(benar) + '.', jenis: NAMA_DERET[pola] };
   }
 }
 
@@ -55,12 +57,14 @@ const POLA_HITUNG = [
   (r) => { const k = r.pilih([0.5, 1.5, 0.25, 2.5]), y = r.int(2, 40) * 4; return { tanya: `${angka(k, 2)} × ${y}`, v: k * y, salah: [k * y + 1, k * y * 2, y + k] }; },
   (r) => { const a = r.int(5, 30), b = r.int(2, 9), c = r.int(2, 9); return { tanya: `${a} + ${b} × ${c}`, v: a + b * c, salah: [(a + b) * c, a + b + c, a * b + c] }; },
 ];
-export function soalHitung(r) {
+const NAMA_HITUNG = ['Penjumlahan', 'Pengurangan', 'Perkalian', 'Perkalian dua angka', 'Pembagian', 'Persen', 'Pecahan', 'Desimal', 'Urutan operasi'];
+export function soalHitung(r, mode) {
+  const tetap = NAMA_HITUNG.indexOf(mode);
   for (;;) {
-    const x = r.pilih(POLA_HITUNG)(r);
+    const pola = tetap >= 0 ? tetap : r.int(0, POLA_HITUNG.length - 1), x = POLA_HITUNG[pola](r);
     if (!Number.isInteger(x.v * 100) || x.v < 0) continue;
     const { opsi, kunci } = susunOpsi(r, x.v, [...x.salah, x.v + 1, x.v - 1, x.v + 2]);
-    return { tanya: x.tanya + ' = ...', angkaBesar: true, opsi, kunci, jelas: `${x.tanya} = ${fmt(x.v)}.` + (x.tanya.includes('+') && x.tanya.includes('×') ? ' Perkalian dikerjakan lebih dulu daripada penjumlahan.' : '') };
+    return { tanya: x.tanya + ' = ...', angkaBesar: true, opsi, kunci, jelas: `${x.tanya} = ${fmt(x.v)}.` + (x.tanya.includes('+') && x.tanya.includes('×') ? ' Perkalian dikerjakan lebih dulu daripada penjumlahan.' : ''), jenis: NAMA_HITUNG[pola] };
   }
 }
 
@@ -136,7 +140,7 @@ function soalPasangan(r, bank, jenis) {
   const lain = r.kocok(bank.filter(([k]) => k !== kata && !berdekatan(k, kata)).map(([, x]) => x)).slice(0, 4);
   const opsi = r.kocok([kunciKata, ...lain]);
   return { tanya: `${jenis === 'sinonim' ? 'Persamaan kata' : 'Lawan kata'} <b>${kata.toUpperCase()}</b> adalah ...`, opsi, kunci: opsi.indexOf(kunciKata),
-    jelas: `${jenis === 'sinonim' ? 'Sinonim' : 'Antonim'} dari ${kata} adalah ${kunciKata}.` };
+    jelas: `${jenis === 'sinonim' ? 'Sinonim' : 'Antonim'} dari ${kata} adalah ${kunciKata}.`, jenis: jenis === 'sinonim' ? 'Sinonim' : 'Antonim' };
 }
 const ANALOGI_DEKAT = [['haus', 'lapar', 'gelap'], ['api', 'besar'], ['celsius', 'meteran', 'jam'], ['tangan', 'bayi', 'buku'], ['kiper', 'buku', 'sekretaris', 'hakim'], ['pelukis', 'naskah', 'padi']];
 export function soalVerbal(r, mode = 'campuran') {
@@ -147,7 +151,7 @@ export function soalVerbal(r, mode = 'campuran') {
   const mirip = (x) => ANALOGI_DEKAT.some((g) => g.includes(x[0]) && g.includes(a));
   const lain = r.kocok(ANALOGI.filter((x) => x[3] !== d && !mirip(x)).map((x) => x[3])).slice(0, 4);
   const opsi = r.kocok([d, ...lain]);
-  return { tanya: `${a.toUpperCase()} : ${b.toUpperCase()} = ${c.toUpperCase()} : ...`, opsi, kunci: opsi.indexOf(d), jelas: `Hubungannya: ${rel}. ${a} : ${b} sama dengan ${c} : ${d}.` };
+  return { tanya: `${a.toUpperCase()} : ${b.toUpperCase()} = ${c.toUpperCase()} : ...`, opsi, kunci: opsi.indexOf(d), jelas: `Hubungannya: ${rel}. ${a} : ${b} sama dengan ${c} : ${d}.`, jenis: 'Analogi' };
 }
 
 // ---------------------------------------------------------------- ketelitian (sama atau beda)

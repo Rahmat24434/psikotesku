@@ -1,7 +1,7 @@
 // Service worker Psikotesku: dibuat oleh _src/build.py dari _src/sw.template.js
-const VERSI = '5f2aadbe16';
+const VERSI = '241bc8d1a3';
 const CACHE = 'psikotesku-' + VERSI;
-const INTI = ["./", "assets/css/style.css?v=a3ea0aba22", "assets/img/favicon.svg", "manifest.webmanifest", "assets/js/acak.js?v=829d08ebc1", "assets/js/ajakan.js?v=b3a7acfa3c", "assets/js/riwayat.js?v=bebfe6246e", "assets/js/bagikan.js?v=a4cbd63858", "assets/js/grafik.js?v=6600371ecf", "assets/js/koran.js?v=1d3041029e", "assets/js/soal.js?v=ae1700f4d0", "assets/js/logika.js?v=d6cb820ba6", "assets/js/pilihan.js?v=2fd4fe31de", "assets/js/app.js?v=d18bf941d1", "assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2", "assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2"];
+const INTI = ["./", "assets/css/style.css?v=84af9817e5", "assets/img/favicon.svg", "manifest.webmanifest", "assets/js/acak.js?v=829d08ebc1", "assets/js/ajakan.js?v=b3a7acfa3c", "assets/js/analisis.js?v=93e3cd97c5", "assets/js/riwayat.js?v=ac32594bb9", "assets/js/bagikan.js?v=b2a9ab1dd0", "assets/js/koran.js?v=16b3b5f44d", "assets/js/tujuan.js?v=3704662cdf", "assets/js/program.js?v=40b132fc89", "assets/js/t-program.js?v=f7ac02d939", "assets/js/beranda.js?v=55794cba75", "assets/js/grafik.js?v=e5334f6472", "assets/js/hasilkoran.js?v=a085acaaca", "assets/js/soal.js?v=3eaaf1aef4", "assets/js/logika.js?v=9056f00f0a", "assets/js/pilihan.js?v=f9f0f96c9c", "assets/js/app.js?v=a33055f539", "assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2", "assets/fonts/tulisan-tangan-angka.woff2"];
 const lingkup = new URL(self.registration.scope);
 
 self.addEventListener('install', (e) => {

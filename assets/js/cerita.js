@@ -4,7 +4,7 @@ const T = '#22252A';
 const f = (n) => angka(n, 2), rp = (n) => 'Rp' + angka(n, 0);
 const NAMA = ['Andi', 'Budi', 'Citra', 'Dewi', 'Eko', 'Fitri', 'Gilang', 'Hana', 'Indra', 'Joko', 'Lina', 'Rudi', 'Sari', 'Tono', 'Wati', 'Yusuf'];
 // Pilihan diurutkan dari kecil ke besar; letak kunci dibuat merata dengan menentukan dulu berapa pilihan yang lebih kecil.
-function susun(r, v, salah, bentuk) {
+export function susun(r, v, salah, bentuk) {
   const bulat = (x) => Math.round(x * 100) / 100, calon = [...new Set(r.kocok(salah).filter((x) => x > 0 && Number.isFinite(x) && Math.abs(x * 100 - Math.round(x * 100)) < 1e-6).map(bulat))].filter((x) => x !== v);
   const langkah = v >= 1000000 ? 50000 : v >= 100000 ? 5000 : v >= 1000 ? 50 : v >= 200 ? 10 : Number.isInteger(v) ? (v >= 40 ? 5 : 1) : 0.5;
   let k = r.int(0, 4); const kecil = calon.filter((x) => x < v), besar = calon.filter((x) => x > v);
@@ -73,4 +73,4 @@ export function soalTabel(r) {
   else { const s = t.kolom.map((_, k) => jml(d.map((x) => x[k]))), m = Math.max(...s), k = s.indexOf(m); if (s.filter((x) => x === m).length > 1) return soalTabel(r); return { tanya: tabelHtml(t, d) + `<span class="fig-teks">Pada ${t.per} mana jumlah seluruhnya paling besar?</span>`, opsi: t.kolom, kunci: k, jelas: `Jumlah tiap kolom: ${t.kolom.map((x, n) => `${x} = ${f(s[n])}`).join(', ')}. Yang terbesar ${t.kolom[k]}.` }; }
   return { tanya: (atas || tabelHtml(t, d)) + `<span class="fig-teks">${q}</span>`, ...susun(r, v, salah, b), jelas };
 }
-export function soalNumerik(r, mode = 'campuran') { const m = mode === 'campuran' ? r.pilih(['cerita', 'tabel']) : mode; return m === 'tabel' ? soalTabel(r) : soalCerita(r); }
+export function soalNumerik(r, mode = 'campuran') { const m = mode === 'campuran' ? r.pilih(['cerita', 'tabel']) : mode; return Object.assign(m === 'tabel' ? soalTabel(r) : soalCerita(r), { jenis: m === 'tabel' ? 'Tabel dan grafik' : 'Soal cerita' }); }
