@@ -91,13 +91,15 @@ export const PAKET = {
   'bumn-harian': [siap('bumn', 10, 6)],
   'bumn-situasi': [siap('bumn', 25, 15)],
   'bumn-lengkap': [siap('bumn', 25, 15), pg('verbal', 10, 4), pg('hitungan', 10, 5), pg('deret', 10, 6), pg('logika', 10, 7), pg('gambar', 8, 4)],
+  'kelas-koran': [koran(20, 15)], 'kelas-deret': [pg('deret', 10, 5)], 'kelas-hitungan': [pg('hitungan', 10, 5)], 'kelas-logika': [pg('logika', 10, 6)], 'kelas-verbal': [pg('verbal', 12, 5)], 'kelas-gambar': [pg('gambar', 10, 5)], 'kelas-teliti': [teliti(3)],
   'bumn-singkat': [siap('bumn', 12, 7), pg('verbal', 5, 2), pg('deret', 5, 3), pg('logika', 5, 3.5)],
 };
 const JUDUL = { ist: 'Profil latihan IST', iq: 'Hasil latihan tes IQ', cfit: 'Hasil latihan tes CFIT', tpa: 'Hasil latihan TPA', polri: 'Hasil simulasi Polri dan TNI', sim: 'Hasil latihan psikotes SIM', bumn: 'Hasil simulasi BUMN', pabrik: 'Hasil simulasi operator pabrik', bank: 'Hasil simulasi bank', ritel: 'Hasil simulasi kasir dan pramuniaga', admin: 'Hasil simulasi staf admin' };
 const lamaBagian = (b) => (b.jenis === 'koran' ? (b.lajur * b.detik) / 60 : b.jenis === 'cermat' ? (b.kolom * (b.detik + 3)) / 60 : b.menit + (b.detikHafal || 0) / 60);
 export const lamaPaket = (nama) => Math.round(PAKET[nama].reduce((a, b) => a + lamaBagian(b), 0));
 
-export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai }) {
+// onBagian(i, hasil): dipanggil setiap satu bagian selesai (dipakai latihan sekelas); langsung: bagian pertama mulai tanpa menunggu tombol
+export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai, onBagian = null, langsung = false }) {
   const bagian = PAKET[paket] || PAKET.lengkap;
   const hasil = [];
   let aktif = null, berhenti = false;
@@ -122,6 +124,7 @@ export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai }) {
   }
   function lanjut(i, h) {
     hasil.push({ ...bagian[i], h });
+    if (onBagian) onBagian(i, hasil);
     if (i + 1 < bagian.length) jeda(i + 1);
     else onSelesai({ paket, hasil, durasi: (performance.now() - mulaiSemua) / 1000 });
   }
@@ -145,7 +148,7 @@ export function simulasi(root, { paket = 'lengkap', suara = true, onSelesai }) {
       else p.mulai({ jumlahLajur: b.lajur, detik: b.detik, suara });
     }
   }
-  jeda(0);
+  if (langsung) jalankan(0); else jeda(0);
   return { akhiri: () => { berhenti = true; if (aktif && aktif.akhiri) aktif.akhiri(); } };
 }
 
@@ -201,7 +204,9 @@ export function hasilSimulasi(wadah, { paket, hasil, durasi }, { akar = '', lalu
     return d;
   }));
   const iq = macam === 'iq' || macam === 'cfit', satu = pg.length === 1 && hasil.length === 1;
-  const judul = satu ? (skor >= 80 ? 'Pilihanmu sudah tepat di sebagian besar keadaan' : 'Baca lagi alasan di keadaan yang salah') : iq || !lemah ? JUDUL[macam] || 'Hasil simulasi' : nilaiBagian(lemah) >= 80 ? 'Semua bagian sudah di atas 80' : `Yang perlu dilatih: ${pendek(lemah)}`;
+  // latihan sekelas bisa berisi satu bagian saja, termasuk bagian kecepatan yang tidak punya pilihan ganda
+  const kelas = macam === 'kelas', cepat = pg.length ? null : kr ? [angka(kr.rata), `Jawaban per ${satuan}`, `Ketepatan ${angka(kr.ketelitian)}%. Waktu total ${waktu(durasi)}.`] : tl ? [`${angka(tl.akurasi, 0)}%`, 'Ketepatan', `${angka(tl.permenit)} pasangan per menit. Waktu total ${waktu(durasi)}.`] : null;
+  const judul = kelas ? `Hasil ${/Kraepelin|Pauli/.test(hasil[0].nama) ? hasil[0].nama : hasil[0].nama.toLowerCase()}` : satu ? (skor >= 80 ? 'Pilihanmu sudah tepat di sebagian besar keadaan' : 'Baca lagi alasan di keadaan yang salah') : iq || !lemah ? JUDUL[macam] || 'Hasil simulasi' : nilaiBagian(lemah) >= 80 ? 'Semua bagian sudah di atas 80' : `Yang perlu dilatih: ${pendek(lemah)}`;
   const dn = lalu && Number.isFinite(lalu.nilai) ? skor - lalu.nilai : null;
   const baris = hasil.map((x) => {
     const k = kunciBagian(x), v = semua[k], v0 = L && Number.isFinite(L[k]) ? L[k] : null; let ket;
@@ -218,15 +223,16 @@ export function hasilSimulasi(wadah, { paket, hasil, durasi }, { akar = '', lalu
   const grafik = (kr && kr.n > 1) || (cm && cm.n > 2) ? el('div', { class: 'kerja-wadah' }) : null;
   wadah.replaceChildren(...[
     el('h2', { tabindex: '-1', id: 'judul-hasil', class: 'judul-baca' }, judul),
-    el('div', { class: 'sim-skor' }, el('p', { class: 'sim-angka' }, String(skor)), el('div', {}, el('p', { class: 'sim-nama' }, iq ? 'Soal benar, dari 100' : macam === 'sim' ? 'Nilai soal pilihan ganda' : satu ? 'Nilai soal situasi' : 'Skor tes kemampuan', dn == null ? null : el('span', { class: 'beda' + (dn > 0 ? ' baik' : dn < 0 ? ' kurang' : '') }, dn ? ` ${dn > 0 ? 'naik' : 'turun'} ${Math.abs(dn)} dari sesi lalu` : ' sama dengan sesi lalu')), el('p', { class: 'kecil' }, `${benar} dari ${jumlah} soal benar${pg.length > 1 ? ` di ${pg.length} bagian pilihan ganda` : ''}. Waktu total ${waktu(durasi)}.${kuat && lemah && kuat !== lemah ? ` Bagian terkuatmu: ${pendek(kuat)} (${nilaiBagian(kuat)}).` : ''}`))),
-    satu ? null : el('ul', { class: 'nilai-bagian' }, ...baris),
-    satu ? null : el('p', { class: 'kecil' }, `Nilai pilihan ganda adalah persentase jawaban benar.${kr || tl || cm || kt ? ' Untuk bagian kecepatan, angkanya ketepatan jawabanmu dan tidak ikut dihitung di skor.' : ''}${L ? ' Garis tegak kecil: nilaimu di sesi lalu.' : ''}`),
+    cepat ? el('div', { class: 'sim-skor' }, el('p', { class: 'sim-angka' }, cepat[0]), el('div', {}, el('p', { class: 'sim-nama' }, cepat[1]), el('p', { class: 'kecil' }, cepat[2]))) :
+    el('div', { class: 'sim-skor' }, el('p', { class: 'sim-angka' }, String(skor)), el('div', {}, el('p', { class: 'sim-nama' }, iq ? 'Soal benar, dari 100' : macam === 'sim' ? 'Nilai soal pilihan ganda' : kelas ? 'Nilai dari 100' : satu ? 'Nilai soal situasi' : 'Skor tes kemampuan', dn == null ? null : el('span', { class: 'beda' + (dn > 0 ? ' baik' : dn < 0 ? ' kurang' : '') }, dn ? ` ${dn > 0 ? 'naik' : 'turun'} ${Math.abs(dn)} dari sesi lalu` : ' sama dengan sesi lalu')), el('p', { class: 'kecil' }, `${benar} dari ${jumlah} soal benar${pg.length > 1 ? ` di ${pg.length} bagian pilihan ganda` : ''}. Waktu total ${waktu(durasi)}.${kuat && lemah && kuat !== lemah ? ` Bagian terkuatmu: ${pendek(kuat)} (${nilaiBagian(kuat)}).` : ''}`))),
+    satu || cepat ? null : el('ul', { class: 'nilai-bagian' }, ...baris),
+    satu || cepat ? null : el('p', { class: 'kecil' }, `Nilai pilihan ganda adalah persentase jawaban benar.${kr || tl || cm || kt ? ' Untuk bagian kecepatan, angkanya ketepatan jawabanmu dan tidak ikut dihitung di skor.' : ''}${L ? ' Garis tegak kecil: nilaimu di sesi lalu.' : ''}`),
     iq ? el('p', { class: 'catatan' }, 'Angka ini persentase jawaban benar, bukan skor IQ. Skor IQ resmi hanya bisa dihitung dari alat tes yang dibakukan, dengan membandingkan hasilmu terhadap ribuan orang seumurmu, dan disampaikan oleh psikolog.') : null,
     grafik ? el('h3', {}, kr && kr.n > 1 ? `Lembar ${koran.nama}` : 'Kecermatan per kolom') : null, grafik,
-    el('h3', {}, 'Saran latihan'),
-    el('ul', { class: 'catatan-hasil' }, ...saran),
-    el('h3', {}, 'Pembahasan soal'),
-    satu ? (() => { const d = el('div'); hasilPilihan(d, pg[0].h, { hanyaBahas: true }); return d; })() : bahas,
+    saran.length ? el('h3', {}, 'Saran latihan') : null,
+    saran.length ? el('ul', { class: 'catatan-hasil' }, ...saran) : null,
+    pg.length ? el('h3', {}, 'Pembahasan soal') : null,
+    !pg.length ? null : satu ? (() => { const d = el('div'); hasilPilihan(d, pg[0].h, { hanyaBahas: true }); return d; })() : bahas,
     el('p', { class: 'kecil' }, 'Skor ini untuk memantau latihanmu sendiri. Psikotes sungguhan memakai norma dan cara penilaian yang berbeda di tiap lembaga.')].filter(Boolean));
   if (grafik && kr && kr.n > 1) {
     const P = koran.h.opsi.lajur; let isi, a = 0;

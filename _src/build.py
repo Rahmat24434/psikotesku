@@ -64,14 +64,16 @@ OG = sidik(baca("assets/img/og.png", "rb"))[:6]
 LOGO = ('<svg viewBox="0 0 30 34" aria-hidden="true"><rect x="3" y="2" width="24" height="30" rx="3" fill="#fff" stroke="currentColor" stroke-width="2"/>'
         '<rect x="8" y="12.5" width="14" height="9" rx="1.5" fill="#D4F25C"/><g font-family="Arial, sans-serif" font-weight="700" font-size="7.2" fill="#22252A" text-anchor="middle">'
         '<text x="15" y="10">4</text><text x="15" y="19.4">7</text><text x="15" y="28.6">9</text></g></svg>')
-NAV = [("#semua-tes", "Semua latihan"), ("simulasi-psikotes/", "Simulasi"), ("tes-kraepelin/", "Kraepelin"), ("tes-kecermatan/", "Kecermatan"), ("tes-kepribadian/", "Kepribadian"), ("tips-psikotes/", "Tips")]
+NAV = [("#semua-tes", "Semua latihan"), ("simulasi-psikotes/", "Simulasi"), ("latihan-sekelas/", "Untuk kelas"), ("tes-kraepelin/", "Kraepelin"), ("tes-kecermatan/", "Kecermatan"), ("tes-kepribadian/", "Kepribadian"), ("tips-psikotes/", "Tips")]
 from halaman_tes import KEPRIBADIAN, buat as buat_halaman_tes  # noqa: E402
 from halaman_tes2 import KEPRIBADIAN2, buat2 as buat_halaman_tes2  # noqa: E402
 KEPRIBADIAN += KEPRIBADIAN2
 from halaman_tes3 import buat3 as buat_halaman_tes3  # noqa: E402
+from halaman_tes4 import buat4 as buat_halaman_tes4  # noqa: E402
 KELOMPOK = [
     ("Simulasi lengkap", [
         ("simulasi-psikotes/", "Simulasi psikotes kerja", "Sembilan bagian dari deret angka sampai Kraepelin dalam satu sesi dengan skor akhir.", "13 atau 37 menit"),
+        ("latihan-sekelas/", "Latihan sekelas", "Semua siswa mulai serentak di HP masing-masing, nilainya terkumpul di layar guru.", "Mulai 3 menit"),
         ("tes-ist/", "Latihan tes IST", "Sembilan subtes SE sampai ME dengan waktu masing-masing dan profil hasil.", "20, 36, atau 72 menit"),
         ("tes-iq/", "Latihan tes IQ", "Soal gambar, angka, kata, logika, dan ruang dengan pembahasan.", "11 atau 22 menit"),
         ("tes-tpa/", "Latihan TPA", "Verbal, kuantitatif, dan penalaran untuk S2, beasiswa, dan seleksi kerja.", "17, 30, atau 60 menit"),
@@ -535,7 +537,7 @@ HALAMAN = [h_beranda, h_kraepelin, h_pauli,
                 CARA_PG, [("paket", "10x6", "10 soal", "6 menit"), ("paket", "20x12", "20 soal", "12 menit")], isi_logika,
                 mode=[("campuran", "Campuran"), ("silogisme", "Silogisme (semua, sebagian, tidak ada)"), ("implikasi", "Jika-maka, atau, dan ingkaran"), ("urutan", "Urutan dan posisi")]),
            h_wartegg, h_simulasi, h_ketelitian,
-           *buat_halaman_tes(globals()), *buat_halaman_tes2(globals()), *buat_halaman_tes3(globals()), h_tips, h_tentang, h_privasi]
+           *buat_halaman_tes(globals()), *buat_halaman_tes2(globals()), *buat_halaman_tes3(globals()), *buat_halaman_tes4(globals()), h_tips, h_tentang, h_privasi]
 
 
 def kaki(akar):
@@ -589,7 +591,7 @@ def halaman(fn):
 <meta property="og:title" content="{html.escape(h["judul"].split(" | ")[0])}">
 <meta property="og:description" content="{html.escape(h["desk"])}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITUS}assets/img/og.png?v={OG}">
+<meta property="og:image" content="{SITUS}assets/img/{"og-sekelas.jpg" if "latihan-sekelas" in url else "og.png"}?v={OG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">

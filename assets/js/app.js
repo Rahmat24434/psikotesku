@@ -9,6 +9,7 @@ const ruang = $('#ruang');
 const demo = $('#demo');
 if (demo) import('./koran.js?v=16b3b5f44d').then((m) => m.demoKoran(demo));
 if ($('#program')) import('./t-program.js?v=f7ac02d939').then((m) => m.halamanProgram(AKAR));
+if ($('#sekelas')) import('./t-sekelas.js?v=9ba0481914').then((m) => m.halamanSekelas(AKAR));
 if ($('#program-beranda')) import('./beranda.js?v=55794cba75').then((m) => m.pasangBeranda(AKAR));
 if ($('#lembar-hasil')) { if (document.body.classList.contains('cetak-cermat')) import('./cermat.js?v=b9b5ec51e2').then((m) => m.pasangLembarCermat()); else import('./lembar.js?v=b779e51588').then((m) => m.pasangLembar()); }
 
@@ -144,7 +145,7 @@ if (ruang) {
   const KUES2 = ['enneagram', 'introvert', 'kepemimpinan', 'majemuk', 'emosi', 'kasih'], KUES = ['tipe16', 'temperamen', 'disc', 'gayakerja', 'minat', 'gayabelajar', 'bigfive', ...KUES2], SIM = ['simulasi', 'ist', 'iq', 'cfit', 'tpa', 'polri', 'sim', 'akhlak', 'pabrik', 'bank', 'ritel', 'admin'];
   async function siapkan() {
     if (tes === 'kraepelin' || tes === 'pauli') { M.koran = await import('./koran.js?v=16b3b5f44d'); M.hk = await import('./hasilkoran.js?v=a085acaaca'); }
-    else if (SIM.includes(tes)) M.sim = await import('./simulasi.js?v=dce0fe86f3');
+    else if (SIM.includes(tes)) M.sim = await import('./simulasi.js?v=e89ab1a21f');
     else if (tes === 'wartegg') M.wartegg = await import('./wartegg.js?v=fa05b3a996');
     else if (tes === 'menggambar') M.gb = await import('./menggambar.js?v=e9a449be1e');
     else if (tes === 'butawarna') M.bw = await import('./butawarna.js?v=e66c068a41');
